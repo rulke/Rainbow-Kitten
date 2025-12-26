@@ -1,0 +1,109 @@
+<!-- pages/index/index.wxml - 主菜单页面 -->
+<view class="container">
+  <!-- 背景装饰 -->
+  <view class="bg-decor">
+    <view class="bg-blob bg-blob-1 animate-pulse-slow"></view>
+    <view class="bg-blob bg-blob-2 animate-pulse-slow"></view>
+    <view class="bg-blob bg-blob-3 animate-pulse-slow"></view>
+  </view>
+
+  <!-- 主菜单卡片 - 横向布局 -->
+  <view class="menu-card card-glass">
+    <!-- 左侧：标题和游戏说明 -->
+    <view class="left-section">
+      <view class="title-section">
+        <text class="title gradient-text">蛇行绘卷</text>
+        <text class="subtitle text-gray">现代色彩艺术版</text>
+      </view>
+
+      <view class="info-card glass-dark">
+        <view class="info-header">
+          <text class="icon">ℹ️</text>
+          <text class="info-title text-white font-bold">游戏说明</text>
+        </view>
+        <view class="info-list">
+          <view class="info-item">
+            <text class="check-icon">✓</text>
+            <text class="info-text">按<text class="highlight-pink">颜色顺序</text>吃对应小球</text>
+          </view>
+          <view class="info-item">
+            <text class="check-icon">✓</text>
+            <text class="info-text">吃正确颜色蛇会<text class="highlight-yellow">变长</text></text>
+          </view>
+          <view class="info-item">
+            <text class="check-icon">✓</text>
+            <text class="info-text">留下<text class="highlight-blue">彩色痕迹</text></text>
+          </view>
+          <view class="info-item">
+            <text class="x-icon">✗</text>
+            <text class="info-text">错误颜色或碰撞=<text class="highlight-red">结束</text></text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 右侧：菜单按钮 -->
+    <view class="right-section">
+      <view class="menu-buttons">
+        <button class="btn-modern btn-neon btn-neon-purple" bindtap="startGame">
+          <text class="btn-icon">▶</text>
+          <text>开始游戏</text>
+        </button>
+        <button class="btn-modern btn-neon btn-neon-blue" bindtap="startEndless">
+          <text class="btn-icon">∞</text>
+          <text>无尽模式</text>
+        </button>
+        <button class="btn-modern btn-neon btn-neon-green" bindtap="goToLevels">
+          <text class="btn-icon">☰</text>
+          <text>选择关卡</text>
+        </button>
+        <button class="btn-modern btn-neon btn-neon-orange" bindtap="goToInstructions">
+          <text class="btn-icon">📖</text>
+          <text>说明</text>
+        </button>
+        <button class="btn-modern btn-neon btn-neon-pink" bindtap="openSettings">
+          <text class="btn-icon">⚙</text>
+          <text>设置</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设置弹窗 -->
+  <view class="settings-modal" wx:if="{{showSettings}}">
+    <view class="overlay" bindtap="closeSettings"></view>
+    <view class="settings-card card-glass">
+      <view class="settings-header">
+        <text class="settings-icon">⚙️</text>
+        <text class="settings-title text-white font-bold">设置</text>
+      </view>
+      
+      <view class="settings-content glass-dark">
+        <view class="setting-row">
+          <text class="setting-label text-gray">背景音乐</text>
+          <switch checked="{{musicEnabled}}" bindchange="toggleMusic" color="#3B82F6"/>
+        </view>
+        <view class="setting-row">
+          <text class="setting-label text-gray">游戏音效</text>
+          <switch checked="{{soundEnabled}}" bindchange="toggleSound" color="#EC4899"/>
+        </view>
+        <view class="setting-row">
+          <text class="setting-label text-gray">音量 {{volumePercent}}%</text>
+        </view>
+        <slider class="volume-slider" min="0" max="100" value="{{volume}}" 
+                activeColor="#EC4899" backgroundColor="#374151"
+                block-size="16" block-color="#ffffff"
+                bindchange="changeVolume"/>
+      </view>
+
+      <view class="settings-buttons">
+        <button class="btn-modern btn-neon btn-neon-green" bindtap="saveSettings">
+          <text>保存</text>
+        </button>
+        <button class="btn-modern btn-neon btn-neon-pink" bindtap="closeSettings">
+          <text>取消</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

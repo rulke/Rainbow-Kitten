@@ -1,0 +1,110 @@
+// pages/index/index.js
+const app = getApp();
+const audioManager = require('../../utils/audio-manager');
+
+Page({
+    data: {
+        showSettings: false,
+        musicEnabled: true,
+        soundEnabled: true,
+        volume: 70,
+        volumePercent: 70
+    },
+
+    onLoad() {
+        // 加载设置
+        const { audioSettings } = app.globalData;
+        this.setData({
+            musicEnabled: audioSettings.musicEnabled,
+            soundEnabled: audioSettings.soundEnabled,
+            volume: Math.round(audioSettings.volume * 100),
+            volumePercent: Math.round(audioSettings.volume * 100)
+        });
+
+        // 初始化音频管理器
+        audioManager.init();
+        audioManager.setVolume(audioSettings.volume);
+        audioManager.toggleMusic(audioSettings.musicEnabled);
+        audioManager.toggleSound(audioSettings.soundEnabled);
+    },
+
+    // 开始游戏（第一关）
+    startGame() {
+        wx.navigateTo({
+            url: '/pages/game/game?level=1'
+        });
+    },
+
+    // 开始无尽模式
+    startEndless() {
+        wx.navigateTo({
+            url: '/pages/game/game?mode=endless'
+        });
+    },
+
+    // 跳转到关卡选择
+    goToLevels() {
+        wx.navigateTo({
+            url: '/pages/levels/levels'
+        });
+    },
+
+    // 跳转到说明页
+    goToInstructions() {
+        wx.navigateTo({
+            url: '/pages/instructions/instructions'
+        });
+    },
+
+    // 打开设置
+    openSettings() {
+        this.setData({ showSettings: true });
+    },
+
+    // 关闭设置
+    closeSettings() {
+        this.setData({ showSettings: false });
+    },
+
+    // 切换音乐
+    toggleMusic(e) {
+        this.setData({ musicEnabled: e.detail.value });
+    },
+
+    // 切换音效
+    toggleSound(e) {
+        this.setData({ soundEnabled: e.detail.value });
+    },
+
+    // 调整音量
+    changeVolume(e) {
+        this.setData({
+            volume: e.detail.value,
+            volumePercent: e.detail.value
+        });
+    },
+
+    // 保存设置
+    saveSettings() {
+        const { musicEnabled, soundEnabled, volume } = this.data;
+
+        app.globalData.audioSettings = {
+            musicEnabled,
+            soundEnabled,
+            volume: volume / 100
+        };
+        app.saveSettings();
+
+        // 更新音频管理器
+        audioManager.setVolume(volume / 100);
+        audioManager.toggleMusic(musicEnabled);
+        audioManager.toggleSound(soundEnabled);
+
+        wx.showToast({
+            title: '设置已保存',
+            icon: 'success'
+        });
+
+        this.closeSettings();
+    }
+});

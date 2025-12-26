@@ -1,0 +1,154 @@
+/* pages/levels/levels.wxss */
+
+.container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.bg-decor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100rpx);
+}
+
+.bg-blob-1 {
+  top: -10%;
+  left: -10%;
+  width: 50%;
+  height: 50%;
+  background: rgba(139, 92, 246, 0.2);
+}
+
+.bg-blob-2 {
+  bottom: -10%;
+  right: -10%;
+  width: 50%;
+  height: 50%;
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.content {
+  width: 100%;
+  max-width: 1000rpx;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.title {
+  font-size: 48rpx;
+}
+
+.btn-back {
+  padding: 16rpx 32rpx;
+  font-size: 28rpx;
+  border-radius: 30rpx;
+}
+
+.levels-scroll {
+  flex: 1;
+  overflow: hidden;
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+  padding-bottom: 20rpx;
+}
+
+.level-card {
+  padding: 24rpx;
+  border-radius: 20rpx;
+  transition: all 0.2s ease;
+}
+
+.level-card:active {
+  transform: scale(0.98);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.level-header {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.level-number {
+  width: 64rpx;
+  height: 64rpx;
+  background: linear-gradient(135deg, #8B5CF6, #6366F1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.level-num-text {
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.level-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.level-name {
+  font-size: 32rpx;
+}
+
+.level-desc {
+  margin-top: 4rpx;
+}
+
+.color-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.preview-dot {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(255, 255, 255, 0.5);
+}
+
+.level-meta {
+  display: flex;
+  gap: 24rpx;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
