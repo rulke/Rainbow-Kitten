@@ -14,7 +14,10 @@ Page({
         isLevelComplete: false,
         isSpeedBoost: false,
         hasNextLevel: false,
+        isSpeedBoost: false,
+        hasNextLevel: false,
         gameOverReason: '',
+        isLowEnd: false,
 
         // 蛇长度和食物统计
         snakeLength: 3,
@@ -50,6 +53,19 @@ Page({
             this.setData({ currentLevel: levelId });
             this.gameState.initLevel(levelId);
         }
+
+        // Detect device performance
+        const sysInfo = wx.getSystemInfoSync();
+        // benchmarkLevel: -1: unknown, 1-50: low, >50: high
+        // Using a conservative threshold or checking model specific info
+        let isLowEnd = false;
+        if (sysInfo.benchmarkLevel > 0 && sysInfo.benchmarkLevel < 25) {
+            isLowEnd = true;
+        }
+
+        this.setData({
+            isLowEnd: isLowEnd
+        });
 
         // 更新UI数据
         this.updateUIData();
@@ -98,8 +114,19 @@ Page({
                 this.canvasWidth = res[0].width;
                 this.canvasHeight = res[0].height;
 
+                // 创建离屏Canvas用于缓存背景
+                this.bgCanvas = wx.createOffscreenCanvas({ type: '2d', width: this.canvasWidth * this.dpr, height: this.canvasHeight * this.dpr });
+                this.bgCtx = this.bgCanvas.getContext('2d');
+                this.bgCtx.scale(this.dpr, this.dpr);
+
                 // 计算网格尺寸适配
                 this.calculateGridSize();
+
+                // 计算网格尺寸适配
+                this.calculateGridSize();
+
+                // 预渲染背景网格
+                this.drawGrid();
 
                 // 初始化痕迹画布
                 this.initTrailCanvas();
@@ -132,6 +159,13 @@ Page({
             });
     },
 
+    // 重置痕迹画布
+    resetTrailCanvas() {
+        if (this.trailCtx) {
+            this.trailCtx.clearRect(0, 0, this.canvasWidth, this.canvasHeight);
+        }
+    },
+
     // 计算网格尺寸以适配屏幕
     calculateGridSize() {
         const gs = this.gameState;
@@ -155,46 +189,60 @@ Page({
     startGameLoop() {
         this.stopGameLoop();
 
+        let lastTime = Date.now();
+
         const loop = () => {
             if (this.gameState.isGameOver || this.gameState.isPaused) {
                 return;
             }
 
-            // 更新游戏状态
-            const result = this.gameState.moveSnake();
+            const now = Date.now();
+            const dt = now - lastTime;
+            lastTime = now;
 
-            if (result.collision) {
-                this.handleGameOver(result.reason);
-                return;
-            }
+            // 更新游戏状态 (使用Delta Time)
+            const result = this.gameState.update(dt);
 
-            if (result.ate) {
-                audioManager.playEat();
-                this.updateUIData();
-
-                if (result.levelComplete) {
-                    this.handleLevelComplete();
+            // 如果发生移动，处理结果
+            if (result) {
+                if (result.collision) {
+                    this.handleGameOver(result.reason);
                     return;
                 }
-            }
 
-            // 更新食物动画
-            this.gameState.updateFoods();
+                if (result.ate) {
+                    audioManager.playEat();
+                    this.updateUIData();
+
+                    // 触感反馈 (如果支持)
+                    if (wx.vibrateShort) wx.vibrateShort({ type: 'light' });
+
+                    if (result.levelComplete) {
+                        this.handleLevelComplete();
+                        return;
+                    }
+                }
+
+                // 绘制新痕迹 (增量渲染)
+                if (result.newTrail) {
+                    this.drawNewTrail(result.newTrail);
+                }
+            }
 
             // 绘制游戏
             this.drawGame();
 
             // 继续循环
-            this.gameLoopTimer = setTimeout(loop, this.gameState.gameSpeed);
+            this.gameLoopTimer = this.canvas.requestAnimationFrame(loop);
         };
 
-        loop();
+        this.gameLoopTimer = this.canvas.requestAnimationFrame(loop);
     },
 
     // 停止游戏循环
     stopGameLoop() {
-        if (this.gameLoopTimer) {
-            clearTimeout(this.gameLoopTimer);
+        if (this.gameLoopTimer && this.canvas) {
+            this.canvas.cancelAnimationFrame(this.gameLoopTimer);
             this.gameLoopTimer = null;
         }
     },
@@ -226,15 +274,17 @@ Page({
         // 清除画布
         ctx.clearRect(0, 0, this.canvasWidth, this.canvasHeight);
 
-        // 绘制半透明背景
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-        ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
+        // 绘制缓存的背景网格
+        if (this.bgCanvas) {
+            ctx.drawImage(this.bgCanvas, 0, 0, this.canvasWidth, this.canvasHeight);
+        } else {
+            // 降级：如果没有离屏Canvas，直接清除
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
+        }
 
-        // 绘制网格
-        this.drawGrid();
-
-        // 绘制痕迹
-        this.drawTrail();
+        // 注意：痕迹现在是增量绘制到 trailCanvas，不需要每帧重绘
+        // this.drawTrail();
 
         // 绘制食物
         this.drawFoods();
@@ -243,9 +293,16 @@ Page({
         this.drawSnake();
     },
 
-    // 绘制网格
+    // 绘制并缓存网格背景
     drawGrid() {
-        const ctx = this.ctx;
+        if (!this.bgCtx) return;
+        const ctx = this.bgCtx;
+
+        // 绘制背景色
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
+
+        // 绘制网格线
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
         ctx.lineWidth = 1;
 
@@ -266,25 +323,19 @@ Page({
         }
     },
 
-    // 绘制痕迹
-    drawTrail() {
+    // 绘制新痕迹 (增量)
+    drawNewTrail(trail) {
         if (!this.trailCtx) return;
-
         const ctx = this.trailCtx;
-        const gs = this.gameState;
 
-        ctx.clearRect(0, 0, this.canvasWidth, this.canvasHeight);
-
-        Object.values(gs.trailGrid).forEach(grid => {
-            const hue = (grid.counter * 5) % 360;
-            ctx.fillStyle = `hsla(${hue}, 100%, 50%, ${grid.opacity})`;
-            ctx.fillRect(
-                grid.x * this.cellWidth,
-                grid.y * this.cellHeight,
-                this.cellWidth - 1,
-                this.cellHeight - 1
-            );
-        });
+        const hue = (trail.counter * 5) % 360;
+        ctx.fillStyle = `hsla(${hue}, 100%, 50%, ${trail.opacity})`; // opacity from state (0.1)
+        ctx.fillRect(
+            trail.x * this.cellWidth,
+            trail.y * this.cellHeight,
+            this.cellWidth - 1,
+            this.cellHeight - 1
+        );
     },
 
     // 绘制食物
@@ -423,6 +474,7 @@ Page({
             isLevelComplete: false
         });
 
+        this.resetTrailCanvas();
         this.updateUIData();
         this.startGame();
     },

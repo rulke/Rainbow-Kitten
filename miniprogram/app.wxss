@@ -45,6 +45,32 @@ page {
   box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.2);
 }
 
+/* 低端机降级样式 */
+.low-end .glass,
+.low-end .glass-dark,
+.low-end .card-glass,
+.low-end .overlay {
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.low-end .glass {
+  background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.low-end .glass-dark {
+  background: rgba(31, 41, 55, 0.95) !important;
+}
+
+.low-end .card-glass {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.3) !important;
+}
+
+.low-end .overlay {
+  background: rgba(0, 0, 0, 0.8) !important;
+}
+
 /* 按钮基础样式 */
 .btn-modern {
   position: relative;

@@ -21,9 +21,11 @@ class GameState {
         this.gameMode = 'level'; // 'level' or 'endless'
 
         // 蛇的状态
-        this.snake = [];
         this.direction = { x: 1, y: 0 };
         this.nextDirection = { x: 1, y: 0 };
+
+        // 移动累加器 (Delta Time)
+        this.moveAccumulator = 0;
 
         // 食物状态
         this.foods = [];
@@ -243,6 +245,25 @@ class GameState {
         }
     }
 
+    // 更新游戏状态 (Delta Time)
+    update(dt) {
+        if (this.isGameOver || this.isPaused) return null;
+
+        // 更新食物动画 (与帧率解耦，但平滑动画仍依赖每帧调用)
+        this.updateFoods();
+
+        // 累加时间
+        this.moveAccumulator += dt;
+
+        // 检查是否达到移动阈值
+        if (this.moveAccumulator >= this.gameSpeed) {
+            this.moveAccumulator -= this.gameSpeed;
+            return this.moveSnake();
+        }
+
+        return null;
+    }
+
     // 移动蛇
     moveSnake() {
         if (this.isGameOver || this.isPaused) return { collision: false };
@@ -263,7 +284,7 @@ class GameState {
         this.snake.unshift(head);
 
         // 记录痕迹
-        this.addTrail(head);
+        const newTrail = this.addTrail(head);
 
         // 检查食物碰撞
         const foodResult = this.checkFoodCollision();
@@ -273,7 +294,7 @@ class GameState {
             this.snake.pop();
         }
 
-        return foodResult;
+        return { ...foodResult, newTrail };
     }
 
     // 检查碰撞
@@ -430,7 +451,9 @@ class GameState {
                 counter: this.trailCounter,
                 opacity: 0.1
             };
+            return this.trailGrid[key];
         }
+        return null;
     }
 
     // 更新食物动画

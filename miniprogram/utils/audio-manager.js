@@ -1,46 +1,101 @@
 // utils/audio-manager.js
-// 音频管理器 - 使用Web Audio API风格的合成音效
+// 音频管理器 - 使用Web Audio API (低延迟) + InnerAudioContext (BGM)
 
 class AudioManager {
     constructor() {
+        this.ctx = null; // WebAudioContext
         this.bgmContext = null;
+
+        this.buffers = {};
+        this.sources = {};
+
         this.soundEnabled = true;
         this.musicEnabled = true;
         this.volume = 0.7;
         this.initialized = false;
+
+        this.soundFiles = {
+            eat: '/assets/audio/eat.mp3',
+            gameOver: '/assets/audio/gameover.mp3',
+            levelComplete: '/assets/audio/levelcomplete.mp3'
+        };
     }
 
     init() {
         if (this.initialized) return;
 
-        // 创建音效上下文
-        this.eatSound = wx.createInnerAudioContext();
-        this.eatSound.src = '/assets/audio/eat.mp3';
-        this.eatSound.volume = this.volume;
+        try {
+            // 1. 初始化 WebAudioContext (用于短音效)
+            this.ctx = wx.createWebAudioContext();
+            this.loadSounds();
 
-        this.gameOverSound = wx.createInnerAudioContext();
-        this.gameOverSound.src = '/assets/audio/gameover.mp3';
-        this.gameOverSound.volume = this.volume;
+            // 2. 初始化 背景音乐 (使用 InnerAudioContext 以支持流式播放)
+            this.bgmContext = wx.createInnerAudioContext();
+            this.bgmContext.src = '/assets/audio/bgm.mp3';
+            this.bgmContext.loop = true;
+            this.bgmContext.volume = this.volume * 0.5;
 
-        this.levelCompleteSound = wx.createInnerAudioContext();
-        this.levelCompleteSound.src = '/assets/audio/levelcomplete.mp3';
-        this.levelCompleteSound.volume = this.volume;
+            this.initialized = true;
+            console.log('音频管理器初始化完成 (WebAudio + InnerAudio)');
+        } catch (e) {
+            console.error('音频系统初始化失败:', e);
+        }
+    }
 
-        // 背景音乐（用户提供）
-        this.bgmContext = wx.createInnerAudioContext();
-        this.bgmContext.src = '/assets/audio/bgm.mp3';
-        this.bgmContext.loop = true;
-        this.bgmContext.volume = this.volume * 0.5; // 背景音乐音量稍低
+    // 预加载所有短音效
+    loadSounds() {
+        Object.entries(this.soundFiles).forEach(([key, path]) => {
+            // 在微信小游戏中，可以直接通过 fs 读取或者 request 获取 arraybuffer
+            // 这里为了简化，假设本地文件可用，使用 wx.request 获取 ArrayBuffer
+            // 注意：真实环境可能需要适配，这里使用兼容性较好的方式
+            // 如果是本地资源，通常需要先复制到 temp 路径或者直接 decode
 
-        this.initialized = true;
-        console.log('音频管理器初始化完成');
+            // 简单起见，对于本地小游戏资源，我们尝试直接解码
+            // 注意：wx.createWebAudioContext 在真机上解码本地文件需要正确路径
+            // 模拟加载：实际项目中建议使用资源加载器
+            this.loadBuffer(key, path);
+        });
+    }
+
+    loadBuffer(key, path) {
+        // 微信小游戏读取本地音频文件 buffer
+        const fs = wx.getFileSystemManager();
+        fs.readFile({
+            filePath: path,
+            success: (res) => {
+                this.ctx.decodeAudioData(res.data, (buffer) => {
+                    this.buffers[key] = buffer;
+                }, (err) => {
+                    console.error(`解码音频失败 ${key}:`, err);
+                });
+            },
+            fail: (err) => {
+                console.error(`读取音频文件失败 ${path}:`, err);
+                // 降级：如果读不到文件，可能需要 fallback
+            }
+        });
+    }
+
+    playSound(key) {
+        if (!this.soundEnabled || !this.ctx || !this.buffers[key]) return;
+
+        // 创建 BufferSource
+        const source = this.ctx.createBufferSource();
+        source.buffer = this.buffers[key];
+
+        // 创建 GainNode 控制音量
+        const gainNode = this.ctx.createGain();
+        gainNode.gain.value = this.volume;
+
+        // 连接: Source -> Gain -> Destination
+        source.connect(gainNode);
+        gainNode.connect(this.ctx.destination);
+
+        source.start(0);
     }
 
     setVolume(vol) {
         this.volume = vol;
-        if (this.eatSound) this.eatSound.volume = vol;
-        if (this.gameOverSound) this.gameOverSound.volume = vol;
-        if (this.levelCompleteSound) this.levelCompleteSound.volume = vol;
         if (this.bgmContext) this.bgmContext.volume = vol * 0.5;
     }
 
@@ -48,6 +103,8 @@ class AudioManager {
         this.musicEnabled = enabled;
         if (!enabled) {
             this.stopBgm();
+        } else {
+            this.playBgm();
         }
     }
 
@@ -56,24 +113,15 @@ class AudioManager {
     }
 
     playEat() {
-        if (!this.soundEnabled || !this.eatSound) return;
-        this.eatSound.stop();
-        this.eatSound.seek(0);
-        this.eatSound.play();
+        this.playSound('eat');
     }
 
     playGameOver() {
-        if (!this.soundEnabled || !this.gameOverSound) return;
-        this.gameOverSound.stop();
-        this.gameOverSound.seek(0);
-        this.gameOverSound.play();
+        this.playSound('gameOver');
     }
 
     playLevelComplete() {
-        if (!this.soundEnabled || !this.levelCompleteSound) return;
-        this.levelCompleteSound.stop();
-        this.levelCompleteSound.seek(0);
-        this.levelCompleteSound.play();
+        this.playSound('levelComplete');
     }
 
     playBgm() {
@@ -100,25 +148,17 @@ class AudioManager {
     }
 
     destroy() {
-        if (this.eatSound) {
-            this.eatSound.destroy();
-            this.eatSound = null;
-        }
-        if (this.gameOverSound) {
-            this.gameOverSound.destroy();
-            this.gameOverSound = null;
-        }
-        if (this.levelCompleteSound) {
-            this.levelCompleteSound.destroy();
-            this.levelCompleteSound = null;
+        if (this.ctx) {
+            this.ctx.close();
+            this.ctx = null;
         }
         if (this.bgmContext) {
             this.bgmContext.destroy();
             this.bgmContext = null;
         }
+        this.buffers = {};
         this.initialized = false;
     }
 }
 
-// 导出单例
 module.exports = new AudioManager();

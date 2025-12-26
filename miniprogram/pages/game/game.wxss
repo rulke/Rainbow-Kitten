@@ -6,9 +6,9 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 12rpx 20rpx;
-  padding-left: calc(20rpx + env(safe-area-inset-left));
-  padding-right: calc(20rpx + env(safe-area-inset-right));
+  padding: 12rpx 32rpx;
+  padding-left: calc(32rpx + env(safe-area-inset-left));
+  padding-right: calc(32rpx + env(safe-area-inset-right));
   box-sizing: border-box;
   position: relative;
   overflow: hidden;

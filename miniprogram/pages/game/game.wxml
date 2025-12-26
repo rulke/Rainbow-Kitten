@@ -1,5 +1,5 @@
 <!-- pages/game/game.wxml - 游戏页面 -->
-<view class="game-container">
+<view class="game-container {{isLowEnd ? 'low-end' : ''}}">
   <!-- 顶部UI区域 -->
   <view class="top-bar glass-dark">
     <view class="color-order-box">
