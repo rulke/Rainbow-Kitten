@@ -71,24 +71,70 @@
   </view>
 
   <!-- 暂停菜单 -->
-  <view class="pause-modal" wx:if="{{isPaused}}">
+  <view class="pause-modal" wx:if="{{isPaused && !showSettings}}">
     <view class="overlay"></view>
     <view class="pause-card card-glass">
-      <view class="pause-icon">⏸️</view>
-      <text class="pause-title text-white font-bold">游戏暂停</text>
-      <view class="pause-buttons">
-        <button class="btn-modern btn-neon btn-neon-green" bindtap="resumeGame">
-          <text>继续</text>
+      <view class="pause-icon-circle">
+        <text class="pause-icon-inner">⏸</text>
+      </view>
+      <text class="pause-title">游戏暂停</text>
+      
+      <view class="pause-buttons-vertical">
+        <button class="btn-pause-menu btn-green" bindtap="resumeGame">
+          <text class="btn-icon">▶</text>
+          <text>继续游戏</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-purple" bindtap="restartGame">
-          <text>重玩</text>
+        <button class="btn-pause-menu btn-purple" bindtap="restartGame">
+          <text class="btn-icon">↻</text>
+          <text>重新开始</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-pink" bindtap="quitGame">
-          <text>退出</text>
+        <button class="btn-pause-menu btn-blue" bindtap="openSettings">
+          <text class="btn-icon">⚙</text>
+          <text>设置</text>
+        </button>
+        <button class="btn-pause-menu btn-pink" bindtap="quitGame">
+          <text class="btn-icon">🏠</text>
+          <text>退出到主菜单</text>
         </button>
       </view>
     </view>
   </view>
+
+  <!-- 设置弹窗 (游戏内) -->
+  <view class="settings-modal" wx:if="{{showSettings}}">
+    <view class="overlay"></view>
+    <view class="settings-card card-glass">
+      <view class="settings-header">
+        <text class="settings-icon">⚙️</text>
+        <text class="settings-title">设置</text>
+      </view>
+      
+      <view class="settings-content glass-dark">
+        <view class="setting-row">
+          <text class="setting-label">🎵 背景音乐</text>
+          <switch checked="{{musicEnabled}}" bindchange="toggleMusic" color="#3B82F6"/>
+        </view>
+        <view class="setting-row">
+          <text class="setting-label">🔊 游戏音效</text>
+          <switch checked="{{soundEnabled}}" bindchange="toggleSound" color="#EC4899"/>
+        </view>
+        <view class="setting-row">
+          <text class="setting-label">🔈 音量 {{volumePercent}}%</text>
+        </view>
+        <slider class="volume-slider" min="0" max="100" value="{{volume}}" 
+                activeColor="#a855f7" backgroundColor="#374151"
+                block-size="14" block-color="#ffffff"
+                bindchange="changeVolume"/>
+      </view>
+
+      <view class="settings-buttons">
+        <button class="btn-settings btn-save" bindtap="closeSettings">
+          <text>返回</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
 
   <!-- 游戏结束菜单 -->
   <view class="gameover-modal" wx:if="{{isGameOver}}">

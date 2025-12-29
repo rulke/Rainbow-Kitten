@@ -36,7 +36,14 @@ Page({
             y: 0,
             angle: 0,
             transition: 'none'
-        }
+        },
+
+        // 设置相关
+        musicEnabled: true,
+        soundEnabled: true,
+        volume: 70,
+        volumePercent: 70,
+        showSettings: false
     },
 
 
@@ -74,6 +81,16 @@ Page({
 
         this.setData({
             isLowEnd: isLowEnd
+        });
+
+        // 加载音频设置
+        const app = getApp();
+        const { audioSettings } = app.globalData;
+        this.setData({
+            musicEnabled: audioSettings.musicEnabled,
+            soundEnabled: audioSettings.soundEnabled,
+            volume: Math.round(audioSettings.volume * 100),
+            volumePercent: Math.round(audioSettings.volume * 100)
         });
 
         // 更新UI数据
@@ -498,6 +515,54 @@ Page({
         this.setData({ isPaused: false });
         audioManager.resumeBgm();
         this.startGameLoop();
+    },
+
+    // 切换音乐
+    toggleMusic(e) {
+        const enabled = e.detail.value;
+        this.setData({ musicEnabled: enabled });
+        audioManager.toggleMusic(enabled);
+        this.saveAudioSettings();
+    },
+
+    // 切换音效
+    toggleSound(e) {
+        const enabled = e.detail.value;
+        this.setData({ soundEnabled: enabled });
+        audioManager.toggleSound(enabled);
+        this.saveAudioSettings();
+    },
+
+    // 调整音量
+    changeVolume(e) {
+        const volume = e.detail.value;
+        this.setData({
+            volume: volume,
+            volumePercent: volume
+        });
+        audioManager.setVolume(volume / 100);
+        this.saveAudioSettings();
+    },
+
+    // 保存音频设置
+    saveAudioSettings() {
+        const app = getApp();
+        app.globalData.audioSettings = {
+            musicEnabled: this.data.musicEnabled,
+            soundEnabled: this.data.soundEnabled,
+            volume: this.data.volume / 100
+        };
+        app.saveSettings();
+    },
+
+    // 打开设置
+    openSettings() {
+        this.setData({ showSettings: true });
+    },
+
+    // 关闭设置
+    closeSettings() {
+        this.setData({ showSettings: false });
     },
 
     // 重新开始

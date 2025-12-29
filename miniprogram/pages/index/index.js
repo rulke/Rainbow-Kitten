@@ -12,7 +12,19 @@ Page({
     },
 
     onLoad() {
+        // 初始化音频管理器
+        audioManager.init();
         // 加载设置
+        this.loadSettings();
+    },
+
+    onShow() {
+        // 每次页面显示时重新加载设置（同步游戏内修改的设置）
+        this.loadSettings();
+    },
+
+    // 加载设置
+    loadSettings() {
         const { audioSettings } = app.globalData;
         this.setData({
             musicEnabled: audioSettings.musicEnabled,
@@ -20,9 +32,6 @@ Page({
             volume: Math.round(audioSettings.volume * 100),
             volumePercent: Math.round(audioSettings.volume * 100)
         });
-
-        // 初始化音频管理器
-        audioManager.init();
         audioManager.setVolume(audioSettings.volume);
         audioManager.toggleMusic(audioSettings.musicEnabled);
         audioManager.toggleSound(audioSettings.soundEnabled);
@@ -99,11 +108,6 @@ Page({
         audioManager.setVolume(volume / 100);
         audioManager.toggleMusic(musicEnabled);
         audioManager.toggleSound(soundEnabled);
-
-        wx.showToast({
-            title: '设置已保存',
-            icon: 'success'
-        });
 
         this.closeSettings();
     }

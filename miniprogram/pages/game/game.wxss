@@ -353,12 +353,173 @@
 }
 
 .pause-title, .gameover-title {
-  font-size: 22px;
-  margin-bottom: 8px;
+  font-size: 24px;
+  margin-bottom: 20px;
   color: #fff;
   font-weight: 800;
   text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-  letter-spacing: 1px;
+  letter-spacing: 2px;
+}
+
+/* 暂停图标圆形 */
+.pause-icon-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #92400e 0%, #b45309 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 15px rgba(180, 83, 9, 0.4);
+}
+
+.pause-icon-inner {
+  font-size: 20px;
+  color: #fff;
+}
+
+/* 垂直按钮组 */
+.pause-buttons-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-pause-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 25px;
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s;
+}
+
+.btn-pause-menu::after {
+  display: none;
+}
+
+.btn-pause-menu:active {
+  transform: scale(0.97);
+}
+
+.btn-pause-menu .btn-icon {
+  font-size: 14px;
+}
+
+.btn-pause-menu.btn-green {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+}
+
+.btn-pause-menu.btn-purple {
+  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+}
+
+.btn-pause-menu.btn-blue {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+}
+
+.btn-pause-menu.btn-pink {
+  background: linear-gradient(135deg, #f472b6 0%, #db2777 100%);
+  box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+}
+
+/* ==================== 设置弹窗 ==================== */
+.settings-modal {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 110;
+  background: linear-gradient(135deg, rgba(46, 16, 101, 0.9) 0%, rgba(112, 26, 117, 0.9) 50%, rgba(190, 24, 93, 0.9) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.settings-card {
+  width: 300px;
+  padding: 20px 24px;
+  border-radius: 20px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.settings-icon {
+  font-size: 22px;
+  margin-right: 10px;
+}
+
+.settings-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.settings-content {
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.setting-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.volume-slider {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.settings-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-settings {
+  flex: 1;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 22px;
+  color: #fff;
+  border: none;
+}
+
+.btn-settings::after {
+  display: none;
+}
+
+.btn-save {
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
 }
 
 .gameover-reason {
