@@ -350,13 +350,29 @@ Page({
         }
     },
 
-    // 绘制新痕迹 (增量)
+    // 绘制新痕迹 (增量) - 水彩笔效果
     drawNewTrail(trail) {
         if (!this.trailCtx) return;
         const ctx = this.trailCtx;
 
-        const hue = (trail.counter * 5) % 360;
-        ctx.fillStyle = `hsla(${hue}, 100%, 50%, ${trail.opacity})`; // opacity from state (0.1)
+        // 纯净彩虹色调色板 - 只包含鲜艳的彩虹色
+        const rainbowColors = [
+            'rgba(255, 0, 0, 0.32)',      // 红
+            'rgba(255, 127, 0, 0.32)',    // 橙
+            'rgba(255, 255, 0, 0.32)',    // 黄
+            'rgba(0, 255, 0, 0.32)',      // 绿
+            'rgba(0, 255, 255, 0.32)',    // 青
+            'rgba(0, 127, 255, 0.32)',    // 天蓝
+            'rgba(0, 0, 255, 0.32)',      // 蓝
+            'rgba(139, 0, 255, 0.32)',    // 紫
+            'rgba(255, 0, 255, 0.32)',    // 洋红
+            'rgba(255, 0, 127, 0.32)'     // 玫红
+        ];
+
+        // 快速循环切换颜色 - 每3个格子换一个颜色
+        const colorIndex = Math.floor(trail.counter / 3) % rainbowColors.length;
+
+        ctx.fillStyle = rainbowColors[colorIndex];
         ctx.fillRect(
             trail.x * this.cellWidth,
             trail.y * this.cellHeight,
