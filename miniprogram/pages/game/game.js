@@ -396,16 +396,16 @@ Page({
             ctx.scale(food.scale, food.scale);
             ctx.globalAlpha = food.opacity;
 
-            // 绘制食物圆形
+            // 绘制食物圆形 - 增大尺寸匹配格子
             ctx.fillStyle = colorMap[food.color].hex;
             ctx.beginPath();
-            ctx.arc(0, 0, this.cellWidth / 2 - 2, 0, Math.PI * 2);
+            ctx.arc(0, 0, this.cellWidth / 2, 0, Math.PI * 2); // 移除-2，完整填充格子
             ctx.fill();
 
             // 高光
             ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
             ctx.beginPath();
-            ctx.arc(-this.cellWidth / 6, -this.cellHeight / 6, this.cellWidth / 6, 0, Math.PI * 2);
+            ctx.arc(-this.cellWidth / 5, -this.cellHeight / 5, this.cellWidth / 5, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.restore();
