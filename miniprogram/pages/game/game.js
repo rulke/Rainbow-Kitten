@@ -598,6 +598,7 @@ Page({
                 isGameOver: false,
                 isLevelComplete: false
             });
+            this.resetTrailCanvas(); // 清除上一关的色彩痕迹
             this.updateUIData();
             this.startGame();
         }
