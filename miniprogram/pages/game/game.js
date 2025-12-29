@@ -38,6 +38,9 @@ Page({
             angle: 0,
             transition: 'none'
         },
+        joystickVisible: false,
+        joystickBaseX: 0,
+        joystickBaseY: 0,
 
         // 设置相关
         musicEnabled: true,
@@ -444,15 +447,33 @@ Page({
 
     onJoystickStart(e) {
         const touch = e.touches[0];
-        this.joystickBaseX = touch.clientX;
-        this.joystickBaseY = touch.clientY;
-        this.setData({ 'joystickData.transition': 'none' });
+
+        // 使用相对于页面的坐标，并减去控制层的偏移
+        // 触摸区域在controls-layer内，controls-layer覆盖game-area-wrapper
+        // 需要考虑top-bar高度和padding
+        const topBarHeight = 38; // 顶部栏高度 32px + margin 6px
+        const safeAreaLeft = 60; // 左侧偏移（包含safe area和画布边距 60px）
+
+        const relativeX = touch.clientX - safeAreaLeft;
+        const relativeY = touch.clientY - topBarHeight - 4; // 4px是container的padding
+
+        // 记录触摸位置作为摇杆中心（用于计算移动偏移）
+        this.joystickCenterX = touch.clientX;
+        this.joystickCenterY = touch.clientY;
+
+        // 显示摇杆并设置位置
+        this.setData({
+            joystickVisible: true,
+            joystickBaseX: relativeX,
+            joystickBaseY: relativeY,
+            'joystickData.transition': 'none'
+        });
     },
 
     onJoystickMove(e) {
         const touch = e.touches[0];
-        const dx = touch.clientX - this.joystickBaseX;
-        const dy = touch.clientY - this.joystickBaseY;
+        const dx = touch.clientX - this.joystickCenterX;
+        const dy = touch.clientY - this.joystickCenterY;
 
         // 限制最大半径 (例如 40px)
         const maxRadius = 40;
@@ -487,8 +508,9 @@ Page({
     },
 
     onJoystickEnd() {
-        // 回弹
+        // 回弹并隐藏摇杆
         this.setData({
+            joystickVisible: false,
             'joystickData.x': 0,
             'joystickData.y': 0,
             'joystickData.transition': 'all 0.2s ease-out'

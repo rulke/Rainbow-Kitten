@@ -50,13 +50,16 @@
 
     <!-- 操控层 (覆盖在画布之上或之外，这里选择覆盖在wrapper上以适配手感) -->
     <view class="controls-layer">
-        <!-- 左侧：虚拟摇杆 (左下角舒适区) -->
-        <view class="joystick-area" 
+        <!-- 左侧：虚拟摇杆触摸区域 (左半边屏幕) -->
+        <view class="joystick-touch-zone" 
               catchtouchstart="onJoystickStart" 
               catchtouchmove="onJoystickMove" 
               catchtouchend="onJoystickEnd"
               catchtouchcancel="onJoystickEnd">
-          <view class="joystick-base">
+          <!-- 动态位置摇杆 - 触摸时显示 -->
+          <view class="joystick-dynamic {{joystickVisible ? 'visible' : ''}}" 
+                style="left: {{joystickBaseX}}px; top: {{joystickBaseY}}px;">
+            <view class="joystick-base"></view>
             <view class="joystick-knob" style="transform: translate({{joystickData.x}}px, {{joystickData.y}}px); transition: {{joystickData.transition}};"></view>
           </view>
         </view>

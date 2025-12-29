@@ -214,7 +214,7 @@
   z-index: 20;
 }
 
-.joystick-area, .speed-button-area {
+.speed-button-area {
   position: absolute;
   bottom: 12px;
   pointer-events: auto;
@@ -223,19 +223,41 @@
   align-items: center;
 }
 
-/* === 摇杆 === */
-.joystick-area {
-  left: 2px; /* 紧贴左边 */
-  width: 80px; 
+/* === 摇杆触摸区域 - 左半边屏幕 === */
+.joystick-touch-zone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+/* === 动态摇杆 === */
+.joystick-dynamic {
+  position: absolute;
+  width: 80px;
   height: 80px;
+  margin-left: -40px;
+  margin-top: -40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+
+.joystick-dynamic.visible {
+  opacity: 1;
 }
 
 .joystick-base {
   width: 70px;
   height: 70px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08); 
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.15); 
+  border: 1px solid rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(4px);
 }
 
