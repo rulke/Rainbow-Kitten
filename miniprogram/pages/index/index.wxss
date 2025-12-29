@@ -77,10 +77,31 @@
   margin-bottom: 4px;
 }
 
+/* 彩虹标题 */
+.rainbow-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+
+.rainbow-char {
+  font-size: 28px;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.rainbow-char.c1 { color: #ef4444; } /* 红 */
+.rainbow-char.c2 { color: #f97316; } /* 橙 */
+.rainbow-char.c3 { color: #eab308; } /* 黄 */
+.rainbow-char.c4 { color: #22c55e; } /* 绿 */
+.rainbow-char.c5 { color: #3b82f6; } /* 蓝 */
+
 .subtitle {
   font-size: 12px;
   display: block;
   color: rgba(255, 255, 255, 0.6);
+  margin-top: 4px;
 }
 
 /* 主体内容区 - 左右布局 */
@@ -90,12 +111,16 @@
   align-items: flex-start;
 }
 
-/* 左侧：游戏说明卡片 - 自适应高度 */
+/* 左侧：游戏说明卡片 - 毛玻璃风格 */
 .info-card {
   width: 240px;
   flex-shrink: 0;
   border-radius: 12px;
   padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .info-header {
