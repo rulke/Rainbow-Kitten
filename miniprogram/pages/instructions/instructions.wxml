@@ -9,74 +9,154 @@
   <view class="content card-glass">
     <!-- 标题栏 -->
     <view class="header">
-      <text class="title gradient-text font-bold">详细说明</text>
-      <button class="btn-back btn-neon btn-neon-pink" bindtap="goBack">
+      <text class="title gradient-text font-bold">游戏说明</text>
+      <button class="btn-back" bindtap="goBack">
         <text>← 返回</text>
       </button>
     </view>
 
-    <!-- 说明内容 -->
-    <scroll-view class="instructions-scroll" scroll-y="true">
-      <view class="sections">
-        <!-- 基本操作 -->
-        <view class="section glass-dark">
-          <view class="section-header">
-            <text class="section-icon">🎮</text>
-            <text class="section-title text-white font-bold">基本操作</text>
-          </view>
-          <text class="section-text text-gray">使用左下角的虚拟方向键控制蛇的移动方向。蛇会自动前进，你只需改变它的方向。</text>
-          <view class="controls-row">
-            <view class="control-item glass">
-              <text class="control-icon">▲▼◀▶</text>
-              <text class="control-label text-xs text-gray">方向键</text>
+    <!-- 说明内容 - 横向双列布局 -->
+    <scroll-view class="instructions-scroll" scroll-y="true" enhanced="true" show-scrollbar="true">
+      <view class="sections-wrapper">
+        <!-- 左列 -->
+        <view class="column">
+          <!-- 基本操作 -->
+          <view class="section glass-dark">
+            <view class="section-header">
+              <text class="section-icon">🎮</text>
+              <text class="section-title">基本操作</text>
             </view>
-            <view class="control-item glass">
-              <text class="control-icon">⚡</text>
-              <text class="control-label text-xs text-gray">加速键</text>
+            <text class="section-text">使用方向摇杆控制蛇的移动方向。蛇会自动前进，你只需改变它的方向。</text>
+            <view class="controls-grid">
+              <view class="control-item">
+                <text class="control-key">▲</text>
+                <text class="control-label">上</text>
+              </view>
+              <view class="control-item">
+                <text class="control-key">▼</text>
+                <text class="control-label">下</text>
+              </view>
+              <view class="control-item">
+                <text class="control-key">◀</text>
+                <text class="control-label">左</text>
+              </view>
+              <view class="control-item">
+                <text class="control-key">▶</text>
+                <text class="control-label">右</text>
+              </view>
+              <view class="control-item">
+                <text class="control-key">⏸</text>
+                <text class="control-label">暂停</text>
+              </view>
+              <view class="control-item">
+                <text class="control-key">⚡</text>
+                <text class="control-label">加速</text>
+              </view>
             </view>
           </view>
+
+          <!-- 游戏目标 -->
+          <view class="section glass-dark">
+            <view class="section-header">
+              <text class="section-icon">🎯</text>
+              <text class="section-title">游戏目标</text>
+            </view>
+            <text class="section-text">按照屏幕上方显示的颜色顺序，吃掉对应颜色的小球。每吃掉一个正确颜色的小球，蛇就会变长一节，并且蛇身颜色会变为该小球的颜色。</text>
+          </view>
+
+          <!-- 游戏规则 -->
+          <view class="section glass-dark">
+            <view class="section-header">
+              <text class="section-icon">⚠️</text>
+              <text class="section-title">游戏规则</text>
+            </view>
+            <view class="rules-list">
+              <text class="rule-item">• 必须按照指定的颜色顺序吃小球</text>
+              <text class="rule-item">• 吃到错误颜色的小球会导致游戏结束</text>
+              <text class="rule-item">• 蛇撞到边界会导致游戏结束</text>
+              <text class="rule-item">• 蛇撞到自己的身体会导致游戏结束</text>
+              <text class="rule-item">• 每完成一个颜色循环会获得额外分数</text>
+            </view>
+          </view>
+
+          <!-- 视觉效果 -->
+          <view class="section glass-dark">
+            <view class="section-header">
+              <text class="section-icon">✨</text>
+              <text class="section-title">视觉效果</text>
+            </view>
+            <text class="section-text">蛇走过的地方会留下对应颜色的半透明痕迹，增加游戏的视觉美感。痕迹会随着时间慢慢淡出，创造出流动的视觉效果。</text>
+          </view>
         </view>
 
-        <!-- 游戏目标 -->
-        <view class="section glass-dark">
-          <view class="section-header">
-            <text class="section-icon">🎯</text>
-            <text class="section-title text-white font-bold">游戏目标</text>
+        <!-- 右列 -->
+        <view class="column">
+          <!-- 关卡难度 -->
+          <view class="section glass-dark">
+            <view class="section-header">
+              <text class="section-icon">📊</text>
+              <text class="section-title">关卡难度</text>
+            </view>
+            <view class="level-list">
+              <view class="level-row">
+                <text class="level-name">初级</text>
+                <text class="level-colors">红→黄→蓝</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name">中级</text>
+                <text class="level-colors">红→黄→绿→蓝</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name">高级</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name">专家级</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫→青</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name">大师级</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫→青→粉</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name">宗师级</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫→青→粉→棕</text>
+              </view>
+            </view>
           </view>
-          <text class="section-text text-gray">按照屏幕上方显示的颜色顺序，吃掉对应颜色的小球。每吃掉一个正确颜色的小球，蛇就会变长一节，并且蛇身颜色会变为该小球的颜色。</text>
-        </view>
 
-        <!-- 游戏规则 -->
-        <view class="section glass-dark">
-          <view class="section-header">
-            <text class="section-icon">⚠️</text>
-            <text class="section-title text-white font-bold">游戏规则</text>
+          <!-- 无尽模式 -->
+          <view class="section glass-dark">
+            <view class="section-header">
+              <text class="section-icon">∞</text>
+              <text class="section-title">无尽模式</text>
+            </view>
+            <text class="section-text">无尽模式是一个没有关卡限制的持续挑战模式，考验你的反应速度和策略规划能力。</text>
+            <view class="subsection">
+              <text class="subsection-title">初始设置</text>
+              <text class="subsection-text">• 5种颜色，每种5个球，共25个</text>
+              <text class="subsection-text">• 颜色顺序：红→橙→黄→绿→蓝</text>
+            </view>
+            <view class="subsection">
+              <text class="subsection-title">得分规则</text>
+              <text class="subsection-text">• 每吃一个球得10分</text>
+              <text class="subsection-text">• 每30分增加一个新球</text>
+            </view>
+            <view class="subsection">
+              <text class="subsection-title">颜色系统</text>
+              <text class="subsection-text">• 共9种颜色可解锁</text>
+              <text class="subsection-text">• 当所有颜色达到10个上限时解锁新颜色</text>
+            </view>
           </view>
-          <view class="rules-list">
-            <text class="rule-item text-gray">• 必须按照指定的颜色顺序吃小球</text>
-            <text class="rule-item text-gray">• 吃到错误颜色的小球会导致游戏结束</text>
-            <text class="rule-item text-gray">• 蛇撞到边界会导致游戏结束</text>
-            <text class="rule-item text-gray">• 蛇撞到自己的身体会导致游戏结束</text>
-            <text class="rule-item text-gray">• 每完成一个颜色循环会获得额外分数</text>
-          </view>
-        </view>
 
-        <!-- 加速功能 -->
-        <view class="section glass-dark">
-          <view class="section-header">
-            <text class="section-icon">⚡</text>
-            <text class="section-title text-white font-bold">加速功能</text>
+          <!-- 小贴士 -->
+          <view class="section glass-dark tip-section">
+            <view class="section-header">
+              <text class="section-icon">💡</text>
+              <text class="section-title">小贴士</text>
+            </view>
+            <text class="section-text tip-text">在无尽模式中，合理规划路线和颜色顺序非常重要，尽量保持蛇的移动流畅，避免被困住。</text>
           </view>
-          <text class="section-text text-gray">按住右下角的闪电按钮可以使蛇的移动速度提升30%，松开后恢复正常速度。合理使用加速可以帮助你更快地到达目标食物！</text>
-        </view>
-
-        <!-- 无尽模式 -->
-        <view class="section glass-dark">
-          <view class="section-header">
-            <text class="section-icon">∞</text>
-            <text class="section-title text-white font-bold">无尽模式</text>
-          </view>
-          <text class="section-text text-gray">无尽模式是一个没有关卡限制的持续挑战模式，考验你的反应速度和策略规划能力。初始有5种颜色，随着游戏进行会解锁更多颜色，最终达到9种颜色的终极挑战！</text>
         </view>
       </view>
     </scroll-view>
