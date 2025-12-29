@@ -60,14 +60,14 @@
   border-radius: 12px;
 }
 
-/* 标题栏 */
+/* 标题栏 - 标题居左，按钮居右 */
 .header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   margin-bottom: 8px;
   flex-shrink: 0;
-  gap: 20px;
+  position: relative;
 }
 
 .title {
@@ -75,7 +75,10 @@
   font-weight: bold;
 }
 
+/* 返回按钮 - 固定在右侧 */
 .btn-back {
+  position: absolute;
+  right: 0;
   padding: 4px 12px;
   font-size: 12px;
   border-radius: 14px;

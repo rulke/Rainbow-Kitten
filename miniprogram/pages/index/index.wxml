@@ -7,19 +7,21 @@
     <view class="bg-blob bg-blob-3 animate-pulse-slow"></view>
   </view>
 
-  <!-- 主菜单卡片 - 横向布局 -->
+  <!-- 主菜单卡片 -->
   <view class="menu-card card-glass">
-    <!-- 左侧：标题和游戏说明 -->
-    <view class="left-section">
-      <view class="title-section">
-        <text class="title gradient-text">蛇行绘卷</text>
-        <text class="subtitle text-gray">现代色彩艺术版</text>
-      </view>
+    <!-- 标题区域 -->
+    <view class="title-section">
+      <text class="title gradient-text">蛇行绘卷</text>
+      <text class="subtitle">现代色彩艺术版</text>
+    </view>
 
+    <!-- 主体内容区 - 左右布局 -->
+    <view class="main-content">
+      <!-- 左侧：游戏说明 -->
       <view class="info-card glass-dark">
         <view class="info-header">
           <text class="icon">ℹ️</text>
-          <text class="info-title text-white font-bold">游戏说明</text>
+          <text class="info-title">游戏说明</text>
         </view>
         <view class="info-list">
           <view class="info-item">
@@ -40,28 +42,26 @@
           </view>
         </view>
       </view>
-    </view>
 
-    <!-- 右侧：菜单按钮 -->
-    <view class="right-section">
+      <!-- 右侧：菜单按钮 -->
       <view class="menu-buttons">
-        <button class="btn-modern btn-neon btn-neon-purple" bindtap="startGame">
+        <button class="btn-menu btn-purple" bindtap="startGame">
           <text class="btn-icon">▶</text>
           <text>开始游戏</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-blue" bindtap="startEndless">
+        <button class="btn-menu btn-blue" bindtap="startEndless">
           <text class="btn-icon">∞</text>
           <text>无尽模式</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-green" bindtap="goToLevels">
+        <button class="btn-menu btn-green" bindtap="goToLevels">
           <text class="btn-icon">☰</text>
           <text>选择关卡</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-orange" bindtap="goToInstructions">
+        <button class="btn-menu btn-orange" bindtap="goToInstructions">
           <text class="btn-icon">📖</text>
           <text>说明</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-pink" bindtap="openSettings">
+        <button class="btn-menu btn-pink" bindtap="openSettings">
           <text class="btn-icon">⚙</text>
           <text>设置</text>
         </button>
@@ -75,32 +75,32 @@
     <view class="settings-card card-glass">
       <view class="settings-header">
         <text class="settings-icon">⚙️</text>
-        <text class="settings-title text-white font-bold">设置</text>
+        <text class="settings-title">设置</text>
       </view>
       
       <view class="settings-content glass-dark">
         <view class="setting-row">
-          <text class="setting-label text-gray">背景音乐</text>
+          <text class="setting-label">背景音乐</text>
           <switch checked="{{musicEnabled}}" bindchange="toggleMusic" color="#3B82F6"/>
         </view>
         <view class="setting-row">
-          <text class="setting-label text-gray">游戏音效</text>
+          <text class="setting-label">游戏音效</text>
           <switch checked="{{soundEnabled}}" bindchange="toggleSound" color="#EC4899"/>
         </view>
         <view class="setting-row">
-          <text class="setting-label text-gray">音量 {{volumePercent}}%</text>
+          <text class="setting-label">音量 {{volumePercent}}%</text>
         </view>
         <slider class="volume-slider" min="0" max="100" value="{{volume}}" 
                 activeColor="#EC4899" backgroundColor="#374151"
-                block-size="16" block-color="#ffffff"
+                block-size="14" block-color="#ffffff"
                 bindchange="changeVolume"/>
       </view>
 
       <view class="settings-buttons">
-        <button class="btn-modern btn-neon btn-neon-green" bindtap="saveSettings">
+        <button class="btn-settings btn-save" bindtap="saveSettings">
           <text>保存</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-pink" bindtap="closeSettings">
+        <button class="btn-settings btn-cancel" bindtap="closeSettings">
           <text>取消</text>
         </button>
       </view>
