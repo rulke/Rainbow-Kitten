@@ -223,13 +223,13 @@
   align-items: center;
 }
 
-/* === 摇杆触摸区域 - 左半边屏幕 === */
+/* === 摇杆触摸区域 - 左下角 === */
 .joystick-touch-zone {
   position: absolute;
   left: 0;
-  top: 0;
+  bottom: 0;
   width: 50%;
-  height: 100%;
+  height: 50%; /* 只覆盖下半部分 */
   pointer-events: auto;
 }
 
@@ -274,13 +274,13 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
-/* === 加速按钮触摸区域 - 右半边屏幕 === */
+/* === 加速按钮触摸区域 - 右下角 === */
 .speed-touch-zone {
   position: absolute;
   right: 0;
-  top: 0;
+  bottom: 0;
   width: 50%;
-  height: 100%;
+  height: 50%; /* 只覆盖下半部分 */
   pointer-events: auto;
 }
 

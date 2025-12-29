@@ -453,14 +453,14 @@ Page({
     onJoystickStart(e) {
         const touch = e.changedTouches[0]; // 使用changedTouches支持多点触控
 
-        // 使用相对于页面的坐标，并减去控制层的偏移
-        // 触摸区域在controls-layer内，controls-layer覆盖game-area-wrapper
-        // 需要考虑top-bar高度和padding
-        const topBarHeight = 38; // 顶部栏高度 32px + margin 6px
-        const safeAreaLeft = 60; // 左侧偏移（包含safe area和画布边距 60px）
+        // 使用相对于触摸区域的坐标
+        // 触摸区域是左下角，bottom:0, height:50%
+        const screenHeight = wx.getSystemInfoSync().windowHeight;
+        const safeAreaLeft = 60;
+        const touchZoneTop = screenHeight / 2; // 触摸区域顶部在屏幕中间
 
         const relativeX = touch.clientX - safeAreaLeft;
-        const relativeY = touch.clientY - topBarHeight - 4; // 4px是container的padding
+        const relativeY = touch.clientY - touchZoneTop;
 
         // 记录触摸位置作为摇杆中心（用于计算移动偏移）
         this.joystickCenterX = touch.clientX;
@@ -526,15 +526,15 @@ Page({
     onSpeedStart(e) {
         const touch = e.changedTouches[0]; // 使用changedTouches支持多点触控
 
-        // 计算相对位置（右半边屏幕触摸区域）
-        // 触摸区域是position: right:0, width:50%
-        // 所以触摸区域的左边缘在 screenWidth/2 位置
+        // 计算相对位置（右下角触摸区域）
+        // 触摸区域是right:0, bottom:0, width:50%, height:50%
         const screenWidth = wx.getSystemInfoSync().windowWidth;
-        const topBarHeight = 38;
+        const screenHeight = wx.getSystemInfoSync().windowHeight;
+        const touchZoneTop = screenHeight / 2; // 触摸区域顶部在屏幕中间
 
-        // 相对于右侧触摸区域的坐标（触摸区域左边缘 = screenWidth/2）
+        // 相对于右下角触摸区域的坐标
         const relativeX = touch.clientX - screenWidth / 2;
-        const relativeY = touch.clientY - topBarHeight - 4;
+        const relativeY = touch.clientY - touchZoneTop;
 
         this.gameState.setSpeedBoost(true);
         this.setData({
