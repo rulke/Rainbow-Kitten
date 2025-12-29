@@ -139,43 +139,58 @@
   <!-- 游戏结束菜单 -->
   <view class="gameover-modal" wx:if="{{isGameOver}}">
     <view class="overlay"></view>
-    <view class="gameover-card card-glass {{isLevelComplete ? 'success-card' : 'fail-card'}}">
-      <view class="gameover-icon {{isLevelComplete ? 'success' : 'fail'}}">
-        {{isLevelComplete ? '✅' : '❌'}}
+    <view class="gameover-card card-glass">
+      <!-- 圆形图标 -->
+      <view class="result-icon-circle {{isLevelComplete ? 'success' : 'fail'}}">
+        <text class="result-icon-inner">{{isLevelComplete ? '✓' : '✕'}}</text>
       </view>
-      <text class="gameover-title text-white font-bold">
-        {{isLevelComplete ? '关卡完成！' : '游戏结束'}}
-      </text>
-      <text class="gameover-reason text-gray">{{gameOverReason}}</text>
       
-      <view class="stats-grid">
-        <view class="stat-box glass-dark">
-          <text class="stat-num gradient-text">{{score}}</text>
-          <text class="stat-desc text-gray">得分</text>
+      <text class="gameover-title">{{isLevelComplete ? '关卡完成！' : '游戏结束'}}</text>
+      <text class="gameover-reason">{{gameOverReason}}</text>
+      
+      <!-- 统计数据网格 -->
+      <view class="stats-container">
+        <view class="stats-row">
+          <view class="stat-box glass-dark">
+            <text class="stat-num">{{score}}</text>
+            <text class="stat-desc">得分</text>
+          </view>
+          <view class="stat-box glass-dark">
+            <text class="stat-num">{{isEndless ? '∞' : currentLevel}}</text>
+            <text class="stat-desc">关卡</text>
+          </view>
         </view>
-        <view class="stat-box glass-dark">
-          <text class="stat-num gradient-text">{{isEndless ? '∞' : currentLevel}}</text>
-          <text class="stat-desc text-gray">关卡</text>
+        <view class="stats-row">
+          <view class="stat-box glass-dark">
+            <text class="stat-num">{{snakeLength}}</text>
+            <text class="stat-desc">蛇的长度</text>
+          </view>
+          <view class="stat-box glass-dark">
+            <text class="stat-num">{{foodEaten}}</text>
+            <text class="stat-desc">吃到的食物</text>
+          </view>
         </view>
-        <view class="stat-box glass-dark">
-          <text class="stat-num gradient-text">{{snakeLength}}</text>
-          <text class="stat-desc text-gray">长度</text>
-        </view>
-        <view class="stat-box glass-dark">
-          <text class="stat-num gradient-text">{{foodEaten}}</text>
-          <text class="stat-desc text-gray">食物</text>
+        <view class="stats-row">
+          <view class="stat-box-wide glass-dark">
+            <text class="stat-num">{{colorCycles}}</text>
+            <text class="stat-desc">完成的颜色循环</text>
+          </view>
         </view>
       </view>
 
-      <view class="gameover-buttons">
-        <button class="btn-modern btn-neon btn-neon-purple" bindtap="restartGame">
-          <text>重玩</text>
+      <!-- 按钮组 -->
+      <view class="gameover-buttons-vertical">
+        <button class="btn-result btn-purple" bindtap="restartGame">
+          <text class="btn-icon">↻</text>
+          <text>再试一次</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-blue" bindtap="nextLevel" wx:if="{{isLevelComplete && hasNextLevel}}">
+        <button class="btn-result btn-blue" bindtap="nextLevel" wx:if="{{isLevelComplete && hasNextLevel}}">
+          <text class="btn-icon">→</text>
           <text>下一关</text>
         </button>
-        <button class="btn-modern btn-neon btn-neon-pink" bindtap="quitGame">
-          <text>退出</text>
+        <button class="btn-result btn-pink" bindtap="quitGame">
+          <text class="btn-icon">🏠</text>
+          <text>返回主菜单</text>
         </button>
       </view>
     </view>

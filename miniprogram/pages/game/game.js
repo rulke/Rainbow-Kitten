@@ -22,6 +22,7 @@ Page({
         // 蛇长度和食物统计
         snakeLength: 3,
         foodEaten: 0,
+        colorCycles: 0,
 
         // 颜色相关
         colorOrder: [],
@@ -623,6 +624,7 @@ Page({
             gameOverReason: reason || '游戏失败！',
             snakeLength: stats.snakeLength,
             foodEaten: stats.foodEaten,
+            colorCycles: stats.cycles || 0,
             hasNextLevel: false
         });
     },
@@ -645,6 +647,7 @@ Page({
             gameOverReason: '恭喜你成功完成了本关卡！',
             snakeLength: stats.snakeLength,
             foodEaten: stats.foodEaten,
+            colorCycles: stats.cycles || 0,
             hasNextLevel: hasNext
         });
     }
