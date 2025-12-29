@@ -300,8 +300,9 @@
 }
 
 .volume-slider {
-  width: 100%;
+  width: calc(100% - 16px); /* 减去右侧padding防止滑块溢出 */
   margin-top: 6px;
+  margin-right: 8px;
 }
 
 .settings-buttons {
