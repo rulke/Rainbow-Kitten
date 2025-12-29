@@ -42,6 +42,14 @@
 
   <!-- 游戏区域容器 -->
   <view class="game-area-wrapper">
+    <!-- 左侧食物数量统计 -->
+    <view class="food-count-sidebar">
+      <view class="food-count-item" wx:for="{{foodCounts}}" wx:key="color">
+        <view class="food-color-dot" style="background-color: {{item.hex}};"></view>
+        <text class="food-count-num">{{item.count}}</text>
+      </view>
+    </view>
+    
     <!-- 游戏画布 (正方形) -->
     <view class="canvas-container card-glass">
       <canvas type="2d" id="trailCanvas" class="trail-canvas"></canvas>

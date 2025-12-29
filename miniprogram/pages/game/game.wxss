@@ -180,6 +180,44 @@
   min-height: 0;
 }
 
+/* === 食物数量统计侧边栏 === */
+.food-count-sidebar {
+  position: absolute;
+  left: -38px; /* 更靠左 */
+  top: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 4px; /* 缩小padding */
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  z-index: 10;
+}
+
+.food-count-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.food-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 3px currentColor;
+}
+
+.food-count-num {
+  font-size: 9px;
+  color: #fff;
+  font-weight: bold;
+  min-width: 10px;
+  text-align: center;
+}
+
 .canvas-container {
   height: 100%; 
   aspect-ratio: 8 / 3; /* 更宽的横向画布 80:30 */

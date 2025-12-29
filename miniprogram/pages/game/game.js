@@ -30,6 +30,7 @@ Page({
         currentTargetColorHex: '#FF0000',
         currentTargetColorName: '红',
         colorMap: colorMap,
+        foodCounts: [], // 各颜色食物剩余数量
 
         // 虚拟摇杆状态
         joystickData: {
@@ -287,6 +288,22 @@ Page({
         const gs = this.gameState;
         const targetColor = gs.getCurrentTargetColor();
 
+        // 计算各颜色食物剩余数量
+        const foodColorCounts = {};
+        gs.foods.forEach(food => {
+            if (!foodColorCounts[food.color]) {
+                foodColorCounts[food.color] = 0;
+            }
+            foodColorCounts[food.color]++;
+        });
+
+        // 根据当前关卡颜色顺序生成显示数据
+        const foodCounts = gs.colorOrder.map(color => ({
+            color: color,
+            hex: colorMap[color]?.hex || '#FFF',
+            count: foodColorCounts[color] || 0
+        }));
+
         this.setData({
             score: gs.score,
             colorOrder: gs.colorOrder,
@@ -295,7 +312,8 @@ Page({
             currentTargetColorName: colorMap[targetColor]?.name || '红',
             snakeLength: gs.snake.length,
             foodEaten: gs.totalFoodEaten,
-            isSpeedBoost: gs.isSpeedBoost
+            isSpeedBoost: gs.isSpeedBoost,
+            foodCounts: foodCounts
         });
     },
 
