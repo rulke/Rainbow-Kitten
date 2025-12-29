@@ -64,10 +64,18 @@
           </view>
         </view>
 
-        <!-- 右侧：加速按钮 (右下角对称) -->
-        <view class="speed-button-area" bindtouchstart="onSpeedStart" bindtouchend="onSpeedEnd">
-           <view class="speed-btn-inner {{isSpeedBoost ? 'speed-active' : ''}}">
-            <text class="speed-icon">⚡</text>
+        <!-- 右侧：加速按钮触摸区域 (右半边屏幕) -->
+        <view class="speed-touch-zone" 
+              bindtouchstart="onSpeedStart" 
+              bindtouchmove="onSpeedMove"
+              bindtouchend="onSpeedEnd"
+              bindtouchcancel="onSpeedEnd">
+          <!-- 动态位置加速按钮 - 触摸时显示 -->
+          <view class="speed-dynamic {{speedVisible ? 'visible' : ''}} {{isSpeedBoost ? 'speed-active' : ''}}" 
+                style="left: {{speedBaseX}}px; top: {{speedBaseY}}px;">
+            <view class="speed-btn-inner">
+              <text class="speed-icon">⚡</text>
+            </view>
           </view>
         </view>
     </view>

@@ -274,19 +274,41 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
-/* === 加速钮 === */
-.speed-button-area {
-  right: 2px; /* 紧贴右边 */
+/* === 加速按钮触摸区域 - 右半边屏幕 === */
+.speed-touch-zone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+/* === 动态加速按钮 === */
+.speed-dynamic {
+  position: absolute;
   width: 80px;
   height: 80px;
+  margin-left: -40px;
+  margin-top: -40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+
+.speed-dynamic.visible {
+  opacity: 1;
 }
 
 .speed-btn-inner {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: rgba(251, 191, 36, 0.15);
-  border: 1px solid rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -299,14 +321,16 @@
   filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.5));
 }
 
-.speed-active {
-  background: rgba(251, 191, 36, 0.8) !important;
+.speed-dynamic.speed-active .speed-btn-inner {
+  background: rgba(251, 191, 36, 0.8);
   transform: scale(0.95);
   box-shadow: 0 0 30rpx rgba(251, 191, 36, 0.8);
-  border-color: #fde047 !important;
+  border-color: #fde047;
 }
 
-.speed-active .speed-icon { color: #fff; }
+.speed-dynamic.speed-active .speed-icon { 
+  color: #fff; 
+}
 
 
 /* ==================== 模态弹窗 (深度美化) ==================== */

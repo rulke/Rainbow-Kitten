@@ -42,6 +42,11 @@ Page({
         joystickBaseX: 0,
         joystickBaseY: 0,
 
+        // 加速按钮动态位置
+        speedVisible: false,
+        speedBaseX: 0,
+        speedBaseY: 0,
+
         // 设置相关
         musicEnabled: true,
         soundEnabled: true,
@@ -446,7 +451,7 @@ Page({
 
 
     onJoystickStart(e) {
-        const touch = e.touches[0];
+        const touch = e.changedTouches[0]; // 使用changedTouches支持多点触控
 
         // 使用相对于页面的坐标，并减去控制层的偏移
         // 触摸区域在controls-layer内，controls-layer覆盖game-area-wrapper
@@ -471,7 +476,7 @@ Page({
     },
 
     onJoystickMove(e) {
-        const touch = e.touches[0];
+        const touch = e.changedTouches[0]; // 使用changedTouches支持多点触控
         const dx = touch.clientX - this.joystickCenterX;
         const dy = touch.clientY - this.joystickCenterY;
 
@@ -517,10 +522,27 @@ Page({
         });
     },
 
-    // 加速按钮事件
-    onSpeedStart() {
+    // 加速按钮事件 - 动态位置
+    onSpeedStart(e) {
+        const touch = e.changedTouches[0]; // 使用changedTouches支持多点触控
+
+        // 计算相对位置（右半边屏幕触摸区域）
+        // 触摸区域是position: right:0, width:50%
+        // 所以触摸区域的左边缘在 screenWidth/2 位置
+        const screenWidth = wx.getSystemInfoSync().windowWidth;
+        const topBarHeight = 38;
+
+        // 相对于右侧触摸区域的坐标（触摸区域左边缘 = screenWidth/2）
+        const relativeX = touch.clientX - screenWidth / 2;
+        const relativeY = touch.clientY - topBarHeight - 4;
+
         this.gameState.setSpeedBoost(true);
-        this.setData({ isSpeedBoost: true });
+        this.setData({
+            isSpeedBoost: true,
+            speedVisible: true,
+            speedBaseX: relativeX,
+            speedBaseY: relativeY
+        });
 
         // 重启游戏循环以应用新速度
         if (!this.gameState.isPaused && !this.gameState.isGameOver) {
@@ -529,9 +551,16 @@ Page({
         }
     },
 
+    onSpeedMove(e) {
+        // 加速按钮不需要移动逻辑，只需保持按下状态
+    },
+
     onSpeedEnd() {
         this.gameState.setSpeedBoost(false);
-        this.setData({ isSpeedBoost: false });
+        this.setData({
+            isSpeedBoost: false,
+            speedVisible: false
+        });
 
         // 重启游戏循环以应用原速度
         if (!this.gameState.isPaused && !this.gameState.isGameOver) {
