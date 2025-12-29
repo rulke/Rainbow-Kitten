@@ -26,7 +26,7 @@
               <text class="section-icon">🎮</text>
               <text class="section-title">基本操作</text>
             </view>
-            <text class="section-text">使用方向摇杆控制蛇的移动方向。蛇会自动前进，你只需改变它的方向。</text>
+            <text class="section-text">触摸左下角区域方向摇杆控制蛇的移动方向。蛇会自动前进，你只需改变它的方向。触摸右下角区域加速按钮可以加快蛇的速度。</text>
             <view class="controls-grid">
               <view class="control-item">
                 <text class="control-key">▲</text>
@@ -99,28 +99,40 @@
             </view>
             <view class="level-list">
               <view class="level-row">
-                <text class="level-name">初级</text>
-                <text class="level-colors">红→黄→蓝</text>
+                <text class="level-name level-1">入门：</text>
+                <text class="level-colors">红→黄→蓝 (3色×5个)</text>
               </view>
               <view class="level-row">
-                <text class="level-name">中级</text>
-                <text class="level-colors">红→黄→绿→蓝</text>
+                <text class="level-name level-2">初级：</text>
+                <text class="level-colors">红→黄→蓝 (3色×6个)</text>
               </view>
               <view class="level-row">
-                <text class="level-name">高级</text>
-                <text class="level-colors">红→橙→黄→绿→蓝→紫</text>
+                <text class="level-name level-3">中级：</text>
+                <text class="level-colors">红→黄→绿→蓝 (4色×6个)</text>
               </view>
               <view class="level-row">
-                <text class="level-name">专家级</text>
-                <text class="level-colors">红→橙→黄→绿→蓝→紫→青</text>
+                <text class="level-name level-4">进阶：</text>
+                <text class="level-colors">红→橙→黄→绿→蓝 (5色×7个)</text>
               </view>
               <view class="level-row">
-                <text class="level-name">大师级</text>
-                <text class="level-colors">红→橙→黄→绿→蓝→紫→青→粉</text>
+                <text class="level-name level-5">高级：</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫 (6色×7个)</text>
               </view>
               <view class="level-row">
-                <text class="level-name">宗师级</text>
-                <text class="level-colors">红→橙→黄→绿→蓝→紫→青→粉→棕</text>
+                <text class="level-name level-6">专家：</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫→青 (7色×8个)</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name level-7">大师：</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫→青→粉 (8色×9个)</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name level-8">宗师：</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫→青→粉→棕 (9色×9个)</text>
+              </view>
+              <view class="level-row">
+                <text class="level-name level-9">传说：</text>
+                <text class="level-colors">红→橙→黄→绿→蓝→紫→青→粉→棕 (9色×10个)</text>
               </view>
             </view>
           </view>

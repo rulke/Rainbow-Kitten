@@ -205,10 +205,20 @@
 
 .level-name {
   font-size: 11px;
-  color: #a78bfa;
   font-weight: bold;
   min-width: 45px;
 }
+
+/* 关卡名称颜色 - 从简单到困难的渐变色 */
+.level-1 { color: #4ade80; } /* 入门 - 绿色 */
+.level-2 { color: #22c55e; } /* 初级 - 深绿 */
+.level-3 { color: #facc15; } /* 中级 - 黄色 */
+.level-4 { color: #fb923c; } /* 进阶 - 橙色 */
+.level-5 { color: #f97316; } /* 高级 - 深橙 */
+.level-6 { color: #ef4444; } /* 专家 - 红色 */
+.level-7 { color: #a855f7; } /* 大师 - 紫色 */
+.level-8 { color: #ec4899; } /* 宗师 - 粉色 */
+.level-9 { color: #f59e0b; } /* 传说 - 金色 */
 
 .level-colors {
   font-size: 10px;

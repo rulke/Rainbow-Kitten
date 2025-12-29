@@ -12,10 +12,18 @@ const colorMap = {
     'brown': { hex: '#8B4513', name: '棕' }
 };
 
-// 关卡配置
+// 关卡配置 (9关卡)
 const levelData = [
     {
         id: 1,
+        name: '入门',
+        colorOrder: ['red', 'yellow', 'blue'],
+        initialSnakeLength: 3,
+        gameSpeed: 160,
+        foodPerColor: 5
+    },
+    {
+        id: 2,
         name: '初级',
         colorOrder: ['red', 'yellow', 'blue'],
         initialSnakeLength: 3,
@@ -23,40 +31,56 @@ const levelData = [
         foodPerColor: 6
     },
     {
-        id: 2,
+        id: 3,
         name: '中级',
         colorOrder: ['red', 'yellow', 'green', 'blue'],
         initialSnakeLength: 3,
-        gameSpeed: 140,
-        foodPerColor: 7
-    },
-    {
-        id: 3,
-        name: '高级',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'],
-        initialSnakeLength: 3,
-        gameSpeed: 130,
-        foodPerColor: 8
+        gameSpeed: 145,
+        foodPerColor: 6
     },
     {
         id: 4,
-        name: '专家级',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan'],
-        initialSnakeLength: 4,
-        gameSpeed: 120,
-        foodPerColor: 9
+        name: '进阶',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue'],
+        initialSnakeLength: 3,
+        gameSpeed: 135,
+        foodPerColor: 7
     },
     {
         id: 5,
-        name: '大师级',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink'],
+        name: '高级',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'],
         initialSnakeLength: 4,
-        gameSpeed: 110,
-        foodPerColor: 10
+        gameSpeed: 125,
+        foodPerColor: 7
     },
     {
         id: 6,
-        name: '宗师级',
+        name: '专家',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan'],
+        initialSnakeLength: 4,
+        gameSpeed: 115,
+        foodPerColor: 8
+    },
+    {
+        id: 7,
+        name: '大师',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink'],
+        initialSnakeLength: 4,
+        gameSpeed: 110,
+        foodPerColor: 9
+    },
+    {
+        id: 8,
+        name: '宗师',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown'],
+        initialSnakeLength: 5,
+        gameSpeed: 105,
+        foodPerColor: 9
+    },
+    {
+        id: 9,
+        name: '传说',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown'],
         initialSnakeLength: 5,
         gameSpeed: 100,
