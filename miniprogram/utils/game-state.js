@@ -461,20 +461,23 @@ class GameState {
         const currentTargetColor = this.colorOrder[this.currentColorIndex];
 
         this.foods.forEach(food => {
-            // 缩放动画
-            if (food.growing) {
-                food.scale += 0.02;
-                if (food.scale >= 1.2) food.growing = false;
-            } else {
-                food.scale -= 0.02;
-                if (food.scale <= 0.8) food.growing = true;
-            }
-
-            // 目标颜色闪烁
+            // 仅对目标颜色应用动画 (缩放 + 闪烁)
             if (food.color === currentTargetColor) {
+                // 缩放动画
+                if (food.growing) {
+                    food.scale += 0.02;
+                    if (food.scale >= 1.2) food.growing = false;
+                } else {
+                    food.scale -= 0.02;
+                    if (food.scale <= 0.8) food.growing = true;
+                }
+
+                // 透明度闪烁
                 food.blinking = true;
                 food.opacity = 0.7 + 0.3 * Math.sin(Date.now() / 100);
             } else {
+                // 非目标颜色保持静止
+                food.scale = 1;
                 food.blinking = false;
                 food.opacity = 1;
             }

@@ -28,8 +28,17 @@ Page({
         currentColorIndex: 0,
         currentTargetColorHex: '#FF0000',
         currentTargetColorName: '红',
-        colorMap: colorMap
+        colorMap: colorMap,
+
+        // 虚拟摇杆状态
+        joystickData: {
+            x: 0,
+            y: 0,
+            angle: 0,
+            transition: 'none'
+        }
     },
+
 
     // Canvas相关
     canvas: null,
@@ -279,7 +288,7 @@ Page({
             ctx.drawImage(this.bgCanvas, 0, 0, this.canvasWidth, this.canvasHeight);
         } else {
             // 降级：如果没有离屏Canvas，直接清除
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
             ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
         }
 
@@ -299,7 +308,7 @@ Page({
         const ctx = this.bgCtx;
 
         // 绘制背景色
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
         ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
 
         // 绘制网格线
@@ -398,25 +407,58 @@ Page({
         });
     },
 
-    // 方向键事件
-    onDpadUp() {
-        this.gameState.setDirection({ x: 0, y: -1 });
+
+    onJoystickStart(e) {
+        const touch = e.touches[0];
+        this.joystickBaseX = touch.clientX;
+        this.joystickBaseY = touch.clientY;
+        this.setData({ 'joystickData.transition': 'none' });
     },
 
-    onDpadDown() {
-        this.gameState.setDirection({ x: 0, y: 1 });
+    onJoystickMove(e) {
+        const touch = e.touches[0];
+        const dx = touch.clientX - this.joystickBaseX;
+        const dy = touch.clientY - this.joystickBaseY;
+
+        // 限制最大半径 (例如 40px)
+        const maxRadius = 40;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        let moveX = dx;
+        let moveY = dy;
+
+        if (distance > maxRadius) {
+            const ratio = maxRadius / distance;
+            moveX = dx * ratio;
+            moveY = dy * ratio;
+        }
+
+        // 更新 UI
+        this.setData({
+            'joystickData.x': moveX,
+            'joystickData.y': moveY
+        });
+
+        // 计算方向
+        if (distance > 10) { // 死区
+            if (Math.abs(dx) > Math.abs(dy)) {
+                // 水平
+                if (dx > 0) this.gameState.setDirection({ x: 1, y: 0 }); // Right
+                else this.gameState.setDirection({ x: -1, y: 0 }); // Left
+            } else {
+                // 垂直
+                if (dy > 0) this.gameState.setDirection({ x: 0, y: 1 }); // Down
+                else this.gameState.setDirection({ x: 0, y: -1 }); // Up
+            }
+        }
     },
 
-    onDpadLeft() {
-        this.gameState.setDirection({ x: -1, y: 0 });
-    },
-
-    onDpadRight() {
-        this.gameState.setDirection({ x: 1, y: 0 });
-    },
-
-    onDpadEnd() {
-        // 方向键释放（可添加视觉反馈）
+    onJoystickEnd() {
+        // 回弹
+        this.setData({
+            'joystickData.x': 0,
+            'joystickData.y': 0,
+            'joystickData.transition': 'all 0.2s ease-out'
+        });
     },
 
     // 加速按钮事件

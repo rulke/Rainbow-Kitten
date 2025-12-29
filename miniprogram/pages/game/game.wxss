@@ -1,352 +1,381 @@
-/* pages/game/game.wxss - 专业横屏游戏布局 */
+/* pages/game/game.wxss - 梦幻紫罗兰渐变风格 */
 
-/* 游戏容器 - 使用安全区域 */
+/* ==================== 全局背景与容器 ==================== */
 .game-container {
   width: 100vw;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 12rpx 32rpx;
-  padding-left: calc(32rpx + env(safe-area-inset-left));
-  padding-right: calc(32rpx + env(safe-area-inset-right));
+  padding: 4px calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left));
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
+  
+  /* 调整背景：更柔和的紫调渐变 */
+  background: linear-gradient(135deg, #2e1065 0%, #701a75 50%, #be185d 100%);
 }
 
-/* ==================== 顶部信息栏 ==================== */
+/* ==================== 顶部 HUD 信息栏 ==================== */
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6rpx 16rpx;
-  border-radius: 10rpx;
-  height: 50rpx;
+  height: 32px; 
+  padding: 0 16px;
+  margin-bottom: 6px;
+  border-radius: 16px;
   flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
+/* 左侧：颜色序列 */
 .color-order-box {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 10rpx;
+  gap: 8px;
 }
 
 .color-order-box .label {
-  font-size: 18rpx;
-  color: rgba(255,255,255,0.6);
-  white-space: nowrap;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7); 
+  letter-spacing: 1px;
 }
 
-/* 颜色指示点 - 覆盖全局样式 */
 .color-dots {
   display: flex;
-  gap: 6rpx;
+  gap: 6px;
   align-items: center;
 }
 
+/* 基础小球：强制无动画 */
 .color-dots .color-dot {
-  width: 20rpx !important;
-  height: 20rpx !important;
-  min-width: 20rpx;
-  min-height: 20rpx;
-  max-width: 20rpx;
-  max-height: 20rpx;
-  border-radius: 50% !important;
-  border: 1rpx solid rgba(255,255,255,0.5) !important;
-  box-shadow: none !important;
-  transform: none !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  transition: all 0.3s;
+  animation: none !important; /* 关键修正：确保普通球不闪烁 */
 }
 
+/* 呼吸动画定义 */
+@keyframes breathe {
+  0% { transform: scale(1.3); box-shadow: 0 0 8px currentColor; opacity: 1; }
+  50% { transform: scale(1.6); box-shadow: 0 0 16px currentColor; opacity: 0.8; }
+  100% { transform: scale(1.3); box-shadow: 0 0 8px currentColor; opacity: 1; }
+}
+
+/* 仅当前目标球应用呼吸效果 */
 .color-dots .color-dot-current {
-  border: 2rpx solid #fff !important;
-  box-shadow: 0 0 6rpx currentColor !important;
+  border-color: #fff !important;
+  animation: breathe 2s infinite ease-in-out !important;
+  z-index: 2;
 }
 
 .color-dots .color-dot-completed {
   opacity: 0.4;
+  transform: scale(0.8);
 }
 
-.title-box {
+/* 中间：数据核心 */
+.stats-center {
   display: flex;
   align-items: center;
-  gap: 8rpx;
-}
-
-.title-icon {
-  width: 24rpx;
-  height: 24rpx;
-  background: linear-gradient(135deg, #EC4899, #8B5CF6);
-  border-radius: 50%;
-}
-
-.title-text {
-  font-size: 24rpx;
-}
-
-.placeholder {
-  width: 80rpx;
-}
-
-/* ==================== 游戏画布区域 ==================== */
-.canvas-container {
-  flex: 1;
-  position: relative;
-  border-radius: 10rpx;
-  overflow: hidden;
-  margin: 8rpx 0;
-  min-height: 0;
-}
-
-.game-canvas,
-.trail-canvas {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.trail-canvas {
-  z-index: 1;
-  pointer-events: none;
-}
-
-.game-canvas {
-  z-index: 2;
-}
-
-/* ==================== 虚拟方向键 - 画布内左下角 ==================== */
-.virtual-dpad {
-  position: absolute;
-  left: 16rpx;
-  bottom: 16rpx;
-  z-index: 10;
-  opacity: 0.5;
-}
-
-.virtual-dpad:active {
-  opacity: 0.8;
-}
-
-.dpad-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.dpad-row {
-  display: flex;
-  align-items: center;
-}
-
-.dpad-btn {
-  width: 44rpx;
-  height: 44rpx;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1rpx solid rgba(255, 255, 255, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dpad-btn:active {
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.dpad-up {
-  border-radius: 8rpx 8rpx 0 0;
-}
-
-.dpad-down {
-  border-radius: 0 0 8rpx 8rpx;
-}
-
-.dpad-left {
-  border-radius: 8rpx 0 0 8rpx;
-}
-
-.dpad-right {
-  border-radius: 0 8rpx 8rpx 0;
-}
-
-.dpad-center {
-  width: 44rpx;
-  height: 44rpx;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.dpad-arrow {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 20rpx;
-}
-
-/* ==================== 加速按钮 - 画布内右下角 ==================== */
-.speed-button {
-  position: absolute;
-  right: 16rpx;
-  bottom: 16rpx;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-  opacity: 0.5;
-}
-
-.speed-button:active {
-  opacity: 1;
-}
-
-.speed-btn-inner {
-  width: 56rpx;
-  height: 56rpx;
-  border-radius: 50%;
-  background: rgba(245, 158, 11, 0.2);
-  border: 2rpx solid rgba(245, 158, 11, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.speed-active {
-  background: rgba(245, 158, 11, 0.6) !important;
-  border-color: #F59E0B !important;
-  box-shadow: 0 0 16rpx rgba(245, 158, 11, 0.7);
-  opacity: 1;
-}
-
-.speed-icon {
-  font-size: 28rpx;
-}
-
-.speed-label {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 14rpx;
-}
-
-/* ==================== 底部信息栏 ==================== */
-.bottom-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6rpx 16rpx;
-  border-radius: 10rpx;
-  height: 44rpx;
-  flex-shrink: 0;
-}
-
-.stats-left,
-.stats-right {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
+  gap: 20px;
 }
 
 .stat-item {
   display: flex;
-  align-items: center;
-  gap: 4rpx;
+  align-items: baseline;
+  gap: 4px;
 }
 
 .stat-icon {
-  font-size: 18rpx;
-}
-
-.stat-icon-purple {
-  color: #8B5CF6;
-}
-
-.stat-icon-yellow {
-  color: #F59E0B;
+  font-size: 10px;
+  color: #fbbf24;
 }
 
 .stat-value {
-  font-size: 20rpx;
+  font-size: 16px;
+  font-family: 'DINAlternate-Bold', sans-serif;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* 右侧：目标与控制 */
+.stats-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .target-color-box {
   display: flex;
   align-items: center;
-  gap: 6rpx;
-  padding: 4rpx 10rpx;
-  border-radius: 8rpx;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2); 
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .target-dot {
-  width: 16rpx;
-  height: 16rpx;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 1rpx solid #fff;
+  box-shadow: 0 0 6px currentColor;
 }
 
+.target-color-box text {
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+/* 暂停按钮 */
 .btn-pause {
-  padding: 4rpx 16rpx;
-  font-size: 16rpx;
-  border-radius: 16rpx;
-  min-height: 0;
-  height: 32rpx;
-  line-height: 32rpx;
+  width: 28px; 
+  height: 28px;
+  padding: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-left: 4px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
-/* ==================== 弹窗样式 ==================== */
-.pause-modal,
-.gameover-modal {
-  position: fixed;
-  left: 0;
+.btn-pause::after {
+  display: none !important;
+  border: none !important;
+  content: none !important;
+}
+
+.btn-pause:active {
+  background: transparent !important;
+  opacity: 0.5;
+  transform: scale(0.9);
+}
+
+.btn-pause text {
+  font-size: 14px;
+  color: #fff;
+  opacity: 1;
+}
+
+/* ==================== 游戏主画布 ==================== */
+.game-area-wrapper {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  min-height: 0;
+}
+
+.canvas-container {
+  height: 100%; 
+  aspect-ratio: 1 / 1;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.2); 
+}
+
+.game-canvas, .trail-canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
   top: 0;
-  right: 0;
-  bottom: 0;
+  left: 0;
+}
+.trail-canvas { z-index: 1; }
+.game-canvas { z-index: 2; }
+
+
+/* ==================== 操控层 (UI Overlay) ==================== */
+.controls-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.joystick-area, .speed-button-area {
+  position: absolute;
+  bottom: 12px;
+  pointer-events: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* === 摇杆 === */
+.joystick-area {
+  left: 20px;
+  width: 80px; 
+  height: 80px;
+}
+
+.joystick-base {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08); 
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+}
+
+.joystick-knob {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -16px;
+  margin-left: -16px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* === 加速钮 === */
+.speed-button-area {
+  right: 20px;
+  width: 80px;
+  height: 80px;
+}
+
+.speed-btn-inner {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  backdrop-filter: blur(4px);
 }
 
-.pause-card,
-.gameover-card {
+.speed-icon {
+  font-size: 28px;
+  color: #fbbf24;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.5));
+}
+
+.speed-active {
+  background: rgba(251, 191, 36, 0.8) !important;
+  transform: scale(0.95);
+  box-shadow: 0 0 30rpx rgba(251, 191, 36, 0.8);
+  border-color: #fde047 !important;
+}
+
+.speed-active .speed-icon { color: #fff; }
+
+
+/* ==================== 模态弹窗 (深度美化) ==================== */
+.pause-modal, .gameover-modal {
+  /* 背景遮罩：完全透明度以透出主界面，加重模糊增强景深 */
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 100;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 入场动画 */
+@keyframes popIn {
+  0% { transform: scale(0.8) translateY(20px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.pause-card, .gameover-card {
+  width: 68%;
+  max-width: 360px;
+  /* 卡片基底：高透玻璃，完全依仗背景色 */
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  padding: 32px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20rpx 24rpx;
-  max-width: 420rpx;
-  width: 80%;
-  z-index: 101;
+  
+  /* 默认玻璃边框 */
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-.pause-icon,
-.gameover-icon {
-  font-size: 36rpx;
-  margin-bottom: 8rpx;
+/* 胜利卡片特效 */
+.success-card {
+  /* 金色微光 */
+  box-shadow: 0 20px 60px rgba(251, 191, 36, 0.15), inset 0 0 40px rgba(251, 191, 36, 0.05);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+/* 失败卡片特效 */
+.fail-card {
+  /* 紫红微光 */
+  box-shadow: 0 20px 60px rgba(225, 29, 72, 0.15), inset 0 0 40px rgba(225, 29, 72, 0.05);
+  border: 1px solid rgba(225, 29, 72, 0.3);
+}
+
+.pause-icon, .gameover-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.3);
 }
 
 .gameover-icon.success {
-  filter: drop-shadow(0 0 10rpx rgba(16, 185, 129, 0.5));
+  filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.6));
 }
 
 .gameover-icon.fail {
-  filter: drop-shadow(0 0 10rpx rgba(236, 72, 153, 0.5));
+  filter: drop-shadow(0 0 15px rgba(225, 29, 72, 0.6));
 }
 
-.pause-title,
-.gameover-title {
-  font-size: 26rpx;
-  margin-bottom: 6rpx;
+.pause-title, .gameover-title {
+  font-size: 22px;
+  margin-bottom: 8px;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  letter-spacing: 1px;
 }
 
 .gameover-reason {
-  font-size: 18rpx;
-  margin-bottom: 12rpx;
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 24px;
   text-align: center;
+  line-height: 1.4;
 }
 
-/* 统计网格 - 单行4列 */
+/* 统计表格 - 悬浮胶囊风格 */
 .stats-grid {
   display: flex;
-  flex-direction: row;
-  gap: 10rpx;
+  justify-content: space-around;
   width: 100%;
-  margin-bottom: 12rpx;
+  margin: 0 0 32px 0;
+  gap: 12px;
 }
 
 .stat-box {
@@ -354,32 +383,74 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8rpx 4rpx;
-  border-radius: 8rpx;
+  background: rgba(0, 0, 0, 0.15);
+  padding: 12px 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.05);
 }
 
-.stat-num {
-  font-size: 22rpx;
-  font-weight: bold;
+.stat-num { 
+  font-size: 20px; 
+  font-weight: 800; 
+  color: #fff; 
+  margin-bottom: 4px;
+  font-family: 'DINAlternate-Bold', sans-serif;
 }
 
-.stat-desc {
-  font-size: 14rpx;
+/* 给得分特写 */
+.stat-box:first-child .stat-num {
+  color: #fbbf24;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
 }
 
-/* 按钮组 - 横向排列 */
-.pause-buttons,
-.gameover-buttons {
+.stat-desc { 
+  font-size: 11px; 
+  color: rgba(255,255,255,0.6); 
+}
+
+/* 按钮组 */
+.pause-buttons, .gameover-buttons {
   display: flex;
-  flex-direction: row;
-  gap: 8rpx;
+  gap: 16px;
   width: 100%;
 }
 
-.pause-buttons .btn-modern,
-.gameover-buttons .btn-modern {
+.btn-modern {
   flex: 1;
-  padding: 10rpx 12rpx;
-  font-size: 18rpx;
-  min-height: 0;
+  height: 44px; /* 加大按钮点击区 */
+  line-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 0;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.btn-modern:active {
+  transform: scale(0.95);
+  background: rgba(255,255,255,0.2);
+}
+
+/* 强调按钮 (重玩/下一关) */
+.btn-neon-purple, .btn-neon-blue {
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%) !important;
+  border: none !important;
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4) !important;
+}
+
+.btn-neon-blue {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4) !important;
+}
+
+.btn-neon-pink {
+   /* 弱化退出按钮，保持幽灵按钮风格 */
+   background: transparent !important;
+   border: 1px solid rgba(255, 255, 255, 0.3) !important;
+   color: rgba(255,255,255,0.8) !important;
 }
