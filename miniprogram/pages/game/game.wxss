@@ -182,7 +182,7 @@
 
 .canvas-container {
   height: 100%; 
-  aspect-ratio: 4 / 3; /* 横向拉长画布 */
+  aspect-ratio: 8 / 3; /* 更宽的横向画布 80:30 */
   max-width: 100%;
   position: relative;
   border-radius: 16px;
@@ -225,7 +225,7 @@
 
 /* === 摇杆 === */
 .joystick-area {
-  left: 8px; /* 更靠左边 */
+  left: 2px; /* 紧贴左边 */
   width: 80px; 
   height: 80px;
 }
@@ -254,7 +254,7 @@
 
 /* === 加速钮 === */
 .speed-button-area {
-  right: 8px; /* 更靠右边 */
+  right: 2px; /* 紧贴右边 */
   width: 80px;
   height: 80px;
 }

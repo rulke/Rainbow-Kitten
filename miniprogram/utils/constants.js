@@ -64,9 +64,9 @@ const levelData = [
     }
 ];
 
-// 游戏常量
+// 游戏常量 (横向比例，保持格子为正方形)
 const GRID_SIZE = 20;
-const CANVAS_WIDTH = 800;
+const CANVAS_WIDTH = 1600;  // 宽度增加 (80格 x 30格 = 2400个格子)
 const CANVAS_HEIGHT = 600;
 const SPEED_BOOST_MULTIPLIER = 0.7; // 加速时速度为原来的70%（快30%）
 
