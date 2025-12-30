@@ -8,7 +8,7 @@
   "window": {
     "backgroundTextColor": "#1F2937",
     "navigationBarBackgroundColor": "#1F2937",
-    "navigationBarTitleText": "彩虹贪吃蛇",
+    "navigationBarTitleText": "彩色贪吃蛇",
     "navigationBarTextStyle": "white",
     "navigationStyle": "custom"
   },
