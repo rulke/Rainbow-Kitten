@@ -103,11 +103,11 @@
       </view>
 
       <view class="settings-buttons">
-        <button class="btn-settings btn-save" bindtap="saveSettings">
-          <text>保存</text>
+        <button class="btn-settings btn-save" bindtap="closeSettings">
+          <text>关闭</text>
         </button>
-        <button class="btn-settings btn-cancel" bindtap="closeSettings">
-          <text>取消</text>
+        <button class="btn-settings btn-cancel" bindtap="resetSettings">
+          <text>恢复默认</text>
         </button>
       </view>
     </view>

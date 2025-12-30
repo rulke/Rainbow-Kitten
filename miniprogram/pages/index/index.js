@@ -77,38 +77,64 @@ Page({
 
     // 切换音乐
     toggleMusic(e) {
-        this.setData({ musicEnabled: e.detail.value });
+        const enabled = e.detail.value;
+        this.setData({ musicEnabled: enabled });
+        audioManager.toggleMusic(enabled);
+        this.autoSaveSettings(); // 自动保存
     },
 
     // 切换音效
     toggleSound(e) {
-        this.setData({ soundEnabled: e.detail.value });
+        const enabled = e.detail.value;
+        this.setData({ soundEnabled: enabled });
+        audioManager.toggleSound(enabled);
+        this.autoSaveSettings(); // 自动保存
     },
 
     // 调整音量
     changeVolume(e) {
+        const volume = e.detail.value;
         this.setData({
-            volume: e.detail.value,
-            volumePercent: e.detail.value
+            volume: volume,
+            volumePercent: volume
         });
+        audioManager.setVolume(volume / 100);
+        this.autoSaveSettings(); // 自动保存
     },
 
-    // 保存设置
-    saveSettings() {
+    // 自动保存设置（每次更改时调用）
+    autoSaveSettings() {
         const { musicEnabled, soundEnabled, volume } = this.data;
-
         app.globalData.audioSettings = {
             musicEnabled,
             soundEnabled,
             volume: volume / 100
         };
         app.saveSettings();
+    },
 
-        // 更新音频管理器
-        audioManager.setVolume(volume / 100);
-        audioManager.toggleMusic(musicEnabled);
-        audioManager.toggleSound(soundEnabled);
+    // 恢复默认设置
+    resetSettings() {
+        const defaults = {
+            musicEnabled: true,
+            soundEnabled: true,
+            volume: 70,
+            volumePercent: 70
+        };
 
-        this.closeSettings();
+        this.setData(defaults);
+
+        // 应用默认设置
+        audioManager.setVolume(0.7);
+        audioManager.toggleMusic(true);
+        audioManager.toggleSound(true);
+
+        // 保存默认设置
+        app.globalData.audioSettings = {
+            musicEnabled: true,
+            soundEnabled: true,
+            volume: 0.7
+        };
+        app.saveSettings();
     }
 });
