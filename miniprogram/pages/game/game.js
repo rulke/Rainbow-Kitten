@@ -591,7 +591,7 @@ Page({
     pauseGame() {
         this.gameState.isPaused = true;
         this.stopGameLoop();
-        audioManager.pauseBgm();
+        // 暂停时保持背景音乐播放，维持沉浸感
         this.setData({ isPaused: true });
     },
 
@@ -599,7 +599,6 @@ Page({
     resumeGame() {
         this.gameState.isPaused = false;
         this.setData({ isPaused: false });
-        audioManager.resumeBgm();
         this.startGameLoop();
     },
 
