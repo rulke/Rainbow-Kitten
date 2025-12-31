@@ -39,8 +39,8 @@ export default class LevelSelectScene {
         // 安全区域 - 考虑左侧刘海和右侧微信退出按钮
         const safeLeft = 70;  // 左侧刘海区域
         const safeRight = 70; // 右侧微信退出按钮区域
-        const safeTop = 10;
-        const safeBottom = 30;
+        const safeTop = 20;
+        const safeBottom = 20;
 
         // 主面板
         this.panelPadding = 12;
@@ -74,12 +74,12 @@ export default class LevelSelectScene {
         // 最大滚动距离
         this.maxScrollY = Math.max(0, this.contentH - this.viewportH);
 
-        // 返回按钮
+        // 返回按钮 - 向左移动避免被遮挡
         this.backBtn = {
-            x: this.panelX + this.panelW - 90,
-            y: this.panelY + 12,
+            x: this.panelX + this.panelW - 150,
+            y: this.panelY + 10,
             w: 80,
-            h: 30
+            h: 28
         };
     }
 
