@@ -110,14 +110,35 @@ export default class LevelSelectScene {
         ctx.restore();
     }
 
+    renderBackgroundBlobs(ctx) {
+        this.drawBlob(ctx, -this.screenWidth * 0.1, this.screenHeight * 0.5, this.screenWidth * 0.4, 'rgba(27, 101, 221, 0.15)');
+        this.drawBlob(ctx, this.screenWidth * 0.7, -this.screenHeight * 0.1, this.screenWidth * 0.4, 'rgba(202, 28, 115, 0.15)');
+        this.drawBlob(ctx, this.screenWidth * 0.5, this.screenHeight * 0.3, this.screenWidth * 0.3, 'rgba(116, 76, 209, 0.08)');
+    }
+
+    drawBlob(ctx, x, y, size, color) {
+        ctx.save();
+        const gradient = ctx.createRadialGradient(x + size / 2, y + size / 2, 0, x + size / 2, y + size / 2, size / 2);
+        gradient.addColorStop(0, color);
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
     render(ctx) {
         // 绘制渐变背景
         const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#2D1B4E');
-        gradient.addColorStop(0.5, '#4A1942');
-        gradient.addColorStop(1, '#1A1A3E');
+        gradient.addColorStop(0, '#550bddff');
+        gradient.addColorStop(0.5, '#840fd1ff');
+        gradient.addColorStop(1, '#d113c1ff');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
+        // 绘制背景装饰光晕
+        this.renderBackgroundBlobs(ctx);
 
         // 绘制主面板
         this.drawGlassPanel(ctx, this.panelX, this.panelY, this.panelW, this.panelH, 16);

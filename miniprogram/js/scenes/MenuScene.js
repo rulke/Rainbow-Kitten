@@ -56,11 +56,11 @@ export default class MenuScene {
         this.roundRect(ctx, x, y, w, h, radius);
 
         // 毛玻璃背景 - 更透明
-        ctx.fillStyle = 'rgba(60, 50, 90, 0.45)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.fill();
 
         // 边框光晕
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -146,11 +146,14 @@ export default class MenuScene {
     render(ctx) {
         // 绘制渐变背景
         const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#2D1B4E');
-        gradient.addColorStop(0.5, '#4A1942');
-        gradient.addColorStop(1, '#1A1A3E');
+        gradient.addColorStop(0, '#550bddff');
+        gradient.addColorStop(0.5, '#840fd1ff');
+        gradient.addColorStop(1, '#d113c1ff');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
+        // 绘制背景装饰光晕
+        this.renderBackgroundBlobs(ctx);
 
         // 绘制标题
         this.renderTitle(ctx);
@@ -165,6 +168,47 @@ export default class MenuScene {
         this.menuButtons.forEach(btn => {
             this.drawGradientButton(ctx, btn.x, btn.y, btn.w, btn.h, btn.colors, btn.text, btn.icon);
         });
+    }
+
+    renderBackgroundBlobs(ctx) {
+        // 蓝色光晕 (左下)
+        this.drawBlob(ctx,
+            -this.screenWidth * 0.1,
+            this.screenHeight * 0.5,
+            this.screenWidth * 0.4,
+            'rgba(27, 101, 221, 0.15)'
+        );
+
+        // 粉红色光晕 (右上)
+        this.drawBlob(ctx,
+            this.screenWidth * 0.7,
+            -this.screenHeight * 0.1,
+            this.screenWidth * 0.4,
+            'rgba(202, 28, 115, 0.15)'
+        );
+
+        // 紫色光晕 (中间偏右)
+        this.drawBlob(ctx,
+            this.screenWidth * 0.5,
+            this.screenHeight * 0.3,
+            this.screenWidth * 0.3,
+            'rgba(116, 76, 209, 0.08)'
+        );
+    }
+
+    drawBlob(ctx, x, y, size, color) {
+        ctx.save();
+        const gradient = ctx.createRadialGradient(
+            x + size / 2, y + size / 2, 0,
+            x + size / 2, y + size / 2, size / 2
+        );
+        gradient.addColorStop(0, color);
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
     }
 
     renderTitle(ctx) {
