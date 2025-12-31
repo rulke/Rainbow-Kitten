@@ -37,11 +37,21 @@ export default class SceneManager {
             this.currentScene.destroy();
         }
 
+        // 强制清除画布（修复首次进入场景白色覆盖层问题）
+        if (this.main.ctx) {
+            this.main.ctx.clearRect(0, 0, this.main.screenWidth, this.main.screenHeight);
+        }
+
         // 创建新场景
         const SceneClass = this.scenes[sceneName];
         if (SceneClass) {
             this.currentScene = new SceneClass(this.main, params);
             this.sceneParams = params;
+
+            // 立即渲染一帧（确保场景正确显示）
+            if (this.main.ctx && this.currentScene.render) {
+                this.currentScene.render(this.main.ctx);
+            }
         } else {
             console.error('Scene not found:', sceneName);
         }

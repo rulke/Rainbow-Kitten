@@ -103,15 +103,24 @@ export default class GameScene {
         try {
             this.trailCanvas = wx.createOffscreenCanvas({
                 type: '2d',
-                width: this.gameWidth * 2,
-                height: this.gameHeight * 2
+                width: Math.ceil(this.gameWidth * 2),
+                height: Math.ceil(this.gameHeight * 2)
             });
             this.trailCtx = this.trailCanvas.getContext('2d');
             this.trailCtx.scale(2, 2);
+
+            // 彻底清除画布为透明（修复首次进入白色背景问题）
+            this.trailCtx.save();
+            this.trailCtx.setTransform(1, 0, 0, 1, 0, 0);
+            this.trailCtx.clearRect(0, 0, this.trailCanvas.width, this.trailCanvas.height);
+            this.trailCtx.restore();
+
+            this.trailCanvasReady = true;
         } catch (e) {
             console.warn('离屏Canvas创建失败');
             this.trailCanvas = null;
             this.trailCtx = null;
+            this.trailCanvasReady = false;
         }
     }
 
@@ -381,11 +390,19 @@ export default class GameScene {
     // ============ 主渲染方法 ============
 
     render(ctx) {
+        // 重置Canvas状态（修复首次进入白色覆盖层问题）
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+
         // 绘制渐变背景
         const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#550bddff');
-        gradient.addColorStop(0.5, '#840fd1ff');
-        gradient.addColorStop(1, '#d113c1ff');
+        gradient.addColorStop(0, '#2e1065');
+        gradient.addColorStop(0.5, '#701a75');
+        gradient.addColorStop(1, '#be185d');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
@@ -555,9 +572,14 @@ export default class GameScene {
         }
         ctx.restore();
 
-        // 绘制痕迹
-        if (this.trailCanvas) {
-            ctx.drawImage(this.trailCanvas, this.gameX, this.gameY, this.gameWidth, this.gameHeight);
+        // 绘制痕迹 - 只在画布准备好后绘制
+        if (this.trailCanvasReady && this.trailCanvas && this.trailCtx) {
+            try {
+                ctx.drawImage(this.trailCanvas, 0, 0, this.trailCanvas.width, this.trailCanvas.height,
+                    this.gameX, this.gameY, this.gameWidth, this.gameHeight);
+            } catch (e) {
+                // 忽略绘制错误
+            }
         }
 
         // 绘制食物
@@ -627,6 +649,8 @@ export default class GameScene {
     renderJoystick(ctx) {
         if (!this.joystick.visible) return;
 
+        ctx.save();
+
         // 摇杆底座 (玻璃效果) - 与原CSS一致
         ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
         ctx.beginPath();
@@ -636,7 +660,10 @@ export default class GameScene {
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // 摇杆球 - 白色实心
+        // 摇杆球 - 白色实心带阴影
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
         ctx.beginPath();
         ctx.arc(
@@ -646,10 +673,7 @@ export default class GameScene {
         );
         ctx.fill();
 
-        // 摇杆球阴影
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetY = 2;
+        ctx.restore();
     }
 
     renderSpeedButton(ctx) {
