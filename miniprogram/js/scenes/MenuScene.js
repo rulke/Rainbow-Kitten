@@ -90,28 +90,18 @@ export default class MenuScene {
     }
 
     createButtons() {
-        // 按钮区域在面板右侧
-        const btnWidth = 140;
-        const btnHeight = 34;
-        const btnGap = 8;
+        // 按钮区域在面板右侧 - 4个按钮
+        const btnWidth = 150;
+        const btnHeight = 38;
+        const btnGap = 10;
         const btnAreaX = this.panelX + this.panelW - btnWidth - this.padding;
-        const totalBtnHeight = 5 * btnHeight + 4 * btnGap;
+        const totalBtnHeight = 4 * btnHeight + 3 * btnGap;
         const startY = this.panelY + (this.panelH - totalBtnHeight) / 2;
 
         this.menuButtons = [
             {
                 x: btnAreaX,
                 y: startY,
-                w: btnWidth,
-                h: btnHeight,
-                colors: ['#22C55E', '#16A34A'],
-                text: '开始游戏',
-                icon: '▶',
-                action: 'start'
-            },
-            {
-                x: btnAreaX,
-                y: startY + (btnHeight + btnGap),
                 w: btnWidth,
                 h: btnHeight,
                 colors: ['#A855F7', '#7C3AED'],
@@ -121,7 +111,7 @@ export default class MenuScene {
             },
             {
                 x: btnAreaX,
-                y: startY + 2 * (btnHeight + btnGap),
+                y: startY + (btnHeight + btnGap),
                 w: btnWidth,
                 h: btnHeight,
                 colors: ['#3B82F6', '#2563EB'],
@@ -131,7 +121,7 @@ export default class MenuScene {
             },
             {
                 x: btnAreaX,
-                y: startY + 3 * (btnHeight + btnGap),
+                y: startY + 2 * (btnHeight + btnGap),
                 w: btnWidth,
                 h: btnHeight,
                 colors: ['#F97316', '#EA580C'],
@@ -141,7 +131,7 @@ export default class MenuScene {
             },
             {
                 x: btnAreaX,
-                y: startY + 4 * (btnHeight + btnGap),
+                y: startY + 3 * (btnHeight + btnGap),
                 w: btnWidth,
                 h: btnHeight,
                 colors: ['#EC4899', '#DB2777'],
@@ -151,6 +141,7 @@ export default class MenuScene {
             }
         ];
     }
+
 
     render(ctx) {
         // 绘制渐变背景
