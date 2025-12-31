@@ -24,15 +24,15 @@ export default class MenuScene {
         const centerX = this.screenWidth / 2;
         const centerY = this.screenHeight / 2;
 
-        // 主面板尺寸 - 根据屏幕大小自适应
-        this.panelW = Math.min(this.screenWidth * 0.85, 550);
-        this.panelH = Math.min(this.screenHeight * 0.55, 240);
+        // 主面板尺寸 - 更紧凑
+        this.panelW = Math.min(this.screenWidth * 0.75, 520);
+        this.panelH = Math.min(this.screenHeight * 0.55, 260);
         this.panelX = centerX - this.panelW / 2;
         this.panelY = centerY - this.panelH / 2 + 25;
         this.panelRadius = 20;
 
         // 内部边距
-        this.padding = 20;
+        this.padding = 35;
     }
 
     // 绘制圆角矩形
@@ -200,7 +200,7 @@ export default class MenuScene {
     }
 
     renderInstructions(ctx) {
-        // 说明区域在面板左侧
+        // 说明区域在面板左侧 - 增加宽度
         const instrX = this.panelX + this.padding;
         const instrY = this.panelY + this.padding;
         const instrW = this.panelW * 0.48;
