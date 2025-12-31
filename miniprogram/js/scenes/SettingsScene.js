@@ -1,8 +1,7 @@
 /**
- * 设置场景
+ * 设置场景 - 专业玻璃态设计
  */
 
-import Button from '../ui/Button'
 import Switch from '../ui/Switch'
 import Slider from '../ui/Slider'
 import { screenWidth, screenHeight } from '../libs/weapp-adapter'
@@ -13,18 +12,49 @@ export default class SettingsScene {
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
 
+        // 计算布局
+        this.calculateLayout();
+
+        // 创建UI组件
         this.createUI();
     }
 
-    createUI() {
-        const centerX = this.screenWidth / 2;
-        const startY = this.screenHeight / 2 - 80;
+    calculateLayout() {
+        // 安全区域
+        const safeLeft = 70;
+        const safeRight = 70;
+        const safeTop = 20;
+        const safeBottom = 20;
 
+        this.panelX = safeLeft;
+        this.panelY = safeTop;
+        this.panelW = this.screenWidth - safeLeft - safeRight;
+        this.panelH = this.screenHeight - safeTop - safeBottom;
+        this.panelPadding = 15;
+
+        // 返回按钮
+        this.backBtn = {
+            x: this.panelX + this.panelW - 150,
+            y: this.panelY + 10,
+            w: 80,
+            h: 28
+        };
+
+        // 设置卡片区域（居中）
+        this.cardW = 340;
+        this.cardH = 200;
+        this.cardX = this.panelX + (this.panelW - this.cardW) / 2;
+        this.cardY = this.panelY + (this.panelH - this.cardH) / 2;
+    }
+
+    createUI() {
         const audioManager = this.main.audioManager;
+        const itemX = this.cardX + this.cardW - 80;
+        const startY = this.cardY + 45;
 
         // 音乐开关
         this.musicSwitch = new Switch({
-            x: centerX + 60,
+            x: itemX,
             y: startY,
             value: audioManager.musicEnabled,
             activeColor: '#3B82F6',
@@ -35,8 +65,8 @@ export default class SettingsScene {
 
         // 音效开关
         this.soundSwitch = new Switch({
-            x: centerX + 60,
-            y: startY + 50,
+            x: itemX,
+            y: startY + 55,
             value: audioManager.soundEnabled,
             activeColor: '#EC4899',
             onChange: (value) => {
@@ -46,83 +76,17 @@ export default class SettingsScene {
 
         // 音量滑动条
         this.volumeSlider = new Slider({
-            x: centerX - 80,
-            y: startY + 110,
-            width: 180,
+            x: this.cardX + 30,
+            y: startY + 125,
+            width: this.cardW - 60,
             value: audioManager.volume * 100,
             onChange: (value) => {
                 audioManager.setVolume(value / 100);
             }
         });
-
-        // 关闭按钮
-        this.closeButton = new Button({
-            x: centerX - 70,
-            y: startY + 160,
-            width: 140,
-            height: 40,
-            text: '关闭',
-            bgColor: 'rgba(16, 185, 129, 0.8)',
-            onClick: () => {
-                this.main.sceneManager.switchTo('menu');
-            }
-        });
-
-        // 返回按钮
-        this.backButton = new Button({
-            x: 20,
-            y: 20,
-            width: 80,
-            height: 36,
-            text: '← 返回',
-            fontSize: 14,
-            bgColor: 'rgba(107, 114, 128, 0.8)',
-            onClick: () => {
-                this.main.sceneManager.switchTo('menu');
-            }
-        });
     }
 
-    render(ctx) {
-        // 绘制背景
-        const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#1a1a2e');
-        gradient.addColorStop(0.5, '#4a1942');
-        gradient.addColorStop(1, '#1a1a2e');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
-
-        // 绘制标题
-        ctx.font = 'bold 32px sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.fillText('⚙️ 设置', this.screenWidth / 2, 60);
-
-        // 绘制设置面板背景
-        const panelX = this.screenWidth / 2 - 150;
-        const panelY = this.screenHeight / 2 - 100;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-        this.roundRect(ctx, panelX, panelY, 300, 220, 16);
-        ctx.fill();
-
-        // 绘制标签
-        ctx.font = '16px sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'left';
-
-        const startY = this.screenHeight / 2 - 80;
-        ctx.fillText('背景音乐', this.screenWidth / 2 - 80, startY + 18);
-        ctx.fillText('游戏音效', this.screenWidth / 2 - 80, startY + 68);
-        ctx.fillText(`音量 ${Math.round(this.volumeSlider.value)}%`, this.screenWidth / 2 - 80, startY + 100);
-
-        // 绘制UI组件
-        this.musicSwitch.render(ctx);
-        this.soundSwitch.render(ctx);
-        this.volumeSlider.render(ctx);
-        this.closeButton.render(ctx);
-        this.backButton.render(ctx);
-    }
-
+    // 绘制圆角矩形
     roundRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -137,16 +101,146 @@ export default class SettingsScene {
         ctx.closePath();
     }
 
+    drawGlassPanel(ctx, x, y, w, h, radius = 16) {
+        ctx.save();
+        this.roundRect(ctx, x, y, w, h, radius);
+        ctx.fillStyle = 'rgba(60, 50, 90, 0.5)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    render(ctx) {
+        // 渐变背景
+        const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
+        gradient.addColorStop(0, '#2D1B4E');
+        gradient.addColorStop(0.5, '#4A1942');
+        gradient.addColorStop(1, '#1A1A3E');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
+        // 主面板
+        this.drawGlassPanel(ctx, this.panelX, this.panelY, this.panelW, this.panelH, 16);
+
+        // 标题
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('音效设置', this.panelX + this.panelPadding, this.panelY + 25);
+
+        // 返回按钮
+        this.renderBackButton(ctx);
+
+        // 设置卡片
+        this.renderSettingsCard(ctx);
+    }
+
+    renderBackButton(ctx) {
+        const btn = this.backBtn;
+        ctx.save();
+        this.roundRect(ctx, btn.x, btn.y, btn.w, btn.h, btn.h / 2);
+        ctx.fillStyle = 'rgba(80, 70, 110, 0.6)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('← 返回', btn.x + btn.w / 2, btn.y + btn.h / 2);
+        ctx.restore();
+    }
+
+    renderSettingsCard(ctx) {
+        // 卡片背景
+        ctx.save();
+        this.roundRect(ctx, this.cardX, this.cardY, this.cardW, this.cardH, 16);
+        ctx.fillStyle = 'rgba(25, 20, 40, 0.7)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+
+        const startY = this.cardY + 45;
+        const labelX = this.cardX + 30;
+
+        // ===== 背景音乐项 =====
+        this.renderSettingItem(ctx, labelX, startY, '🎵', '背景音乐', '播放游戏背景音乐');
+
+        // 分隔线
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(this.cardX + 20, startY + 35);
+        ctx.lineTo(this.cardX + this.cardW - 20, startY + 35);
+        ctx.stroke();
+
+        // ===== 游戏音效项 =====
+        this.renderSettingItem(ctx, labelX, startY + 55, '🔔', '游戏音效', '播放操作反馈音效');
+
+        // 分隔线
+        ctx.beginPath();
+        ctx.moveTo(this.cardX + 20, startY + 90);
+        ctx.lineTo(this.cardX + this.cardW - 20, startY + 90);
+        ctx.stroke();
+
+        // ===== 音量控制 =====
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔊 音量', labelX, startY + 110);
+
+        // 音量百分比
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = '#A855F7';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(this.volumeSlider.value)}%`, this.cardX + this.cardW - 30, startY + 110);
+
+        // 绘制UI组件
+        this.musicSwitch.render(ctx);
+        this.soundSwitch.render(ctx);
+        this.volumeSlider.render(ctx);
+    }
+
+    renderSettingItem(ctx, x, y, icon, title, subtitle) {
+        // 图标和标题
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${icon} ${title}`, x, y);
+
+        // 副标题
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fillText(subtitle, x + 25, y + 18);
+    }
+
     update() { }
 
     onTouchStart(e) {
         const touch = e.touches[0];
+        const x = touch.clientX;
+        const y = touch.clientY;
 
-        this.musicSwitch.handleTouch(touch.clientX, touch.clientY);
-        this.soundSwitch.handleTouch(touch.clientX, touch.clientY);
-        this.volumeSlider.handleTouchStart(touch.clientX, touch.clientY);
-        this.closeButton.handleTouch(touch.clientX, touch.clientY);
-        this.backButton.handleTouch(touch.clientX, touch.clientY);
+        // 返回按钮
+        const btn = this.backBtn;
+        if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
+            this.main.sceneManager.switchTo('menu');
+            return;
+        }
+
+        // UI组件
+        this.musicSwitch.handleTouch(x, y);
+        this.soundSwitch.handleTouch(x, y);
+        this.volumeSlider.handleTouchStart(x, y);
     }
 
     onTouchMove(e) {
