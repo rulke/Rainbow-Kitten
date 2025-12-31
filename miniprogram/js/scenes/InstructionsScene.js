@@ -1,8 +1,7 @@
 /**
- * 游戏说明场景
+ * 游戏说明场景 - 玻璃态设计，双列布局
  */
 
-import Button from '../ui/Button'
 import { screenWidth, screenHeight } from '../libs/weapp-adapter'
 
 export default class InstructionsScene {
@@ -11,130 +10,388 @@ export default class InstructionsScene {
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
 
+        // 滚动状态
         this.scrollY = 0;
-        this.maxScrollY = 200;
+        this.maxScrollY = 0;
+        this.isDragging = false;
+        this.touchStartY = 0;
+        this.touchStartScrollY = 0;
+        this.velocity = 0;
 
-        this.createUI();
+        // 计算布局
+        this.calculateLayout();
     }
 
-    createUI() {
+    calculateLayout() {
+        // 安全区域
+        const safeLeft = 70;
+        const safeRight = 70;
+        const safeTop = 20;
+        const safeBottom = 20;
+
+        this.panelX = safeLeft;
+        this.panelY = safeTop;
+        this.panelW = this.screenWidth - safeLeft - safeRight;
+        this.panelH = this.screenHeight - safeTop - safeBottom;
+        this.panelPadding = 12;
+
+        // 内容区域
+        this.contentStartY = safeTop + 45;
+        this.viewportH = this.panelH - 50;
+
+        // 双列布局
+        this.colGap = 12;
+        this.colWidth = (this.panelW - this.panelPadding * 2 - this.colGap) / 2;
+        this.leftColX = this.panelX + this.panelPadding;
+        this.rightColX = this.leftColX + this.colWidth + this.colGap;
+
         // 返回按钮
-        this.backButton = new Button({
-            x: 20,
-            y: 20,
-            width: 80,
-            height: 36,
-            text: '← 返回',
-            fontSize: 14,
-            bgColor: 'rgba(107, 114, 128, 0.8)',
-            onClick: () => {
-                this.main.sceneManager.switchTo('menu');
-            }
-        });
+        this.backBtn = {
+            x: this.panelX + this.panelW - 150,
+            y: this.panelY + 8,
+            w: 80,
+            h: 28
+        };
+    }
+
+    // 绘制圆角矩形
+    roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    drawGlassPanel(ctx, x, y, w, h, radius = 12) {
+        ctx.save();
+        this.roundRect(ctx, x, y, w, h, radius);
+        ctx.fillStyle = 'rgba(60, 50, 90, 0.5)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    drawSectionPanel(ctx, x, y, w, h) {
+        ctx.save();
+        this.roundRect(ctx, x, y, w, h, 10);
+        ctx.fillStyle = 'rgba(40, 30, 60, 0.5)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
     }
 
     render(ctx) {
-        // 绘制背景
+        // 渐变背景
         const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#1a1a2e');
-        gradient.addColorStop(0.5, '#4a1942');
-        gradient.addColorStop(1, '#1a1a2e');
+        gradient.addColorStop(0, '#2D1B4E');
+        gradient.addColorStop(0.5, '#4A1942');
+        gradient.addColorStop(1, '#1A1A3E');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
-        // 绘制标题
-        ctx.font = 'bold 28px sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.fillText('游戏说明', this.screenWidth / 2, 50);
+        // 主面板
+        this.drawGlassPanel(ctx, this.panelX, this.panelY, this.panelW, this.panelH, 16);
 
-        // 绘制说明内容
+        // 标题
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('游戏说明', this.panelX + this.panelPadding, this.panelY + 25);
+
+        // 返回按钮
+        this.renderBackButton(ctx);
+
+        // 设置裁剪区域
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(this.panelX, this.contentStartY, this.panelW, this.viewportH);
+        ctx.clip();
+
+        // 内容
         this.renderContent(ctx);
 
-        // 绘制返回按钮
-        this.backButton.render(ctx);
+        ctx.restore();
+    }
+
+    renderBackButton(ctx) {
+        const btn = this.backBtn;
+        ctx.save();
+        this.roundRect(ctx, btn.x, btn.y, btn.w, btn.h, btn.h / 2);
+        ctx.fillStyle = 'rgba(80, 70, 110, 0.6)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('← 返回', btn.x + btn.w / 2, btn.y + btn.h / 2);
+        ctx.restore();
     }
 
     renderContent(ctx) {
-        const leftX = 40;
-        const rightX = this.screenWidth / 2 + 20;
-        let y = 90;
-        const lineHeight = 22;
+        const offsetY = -this.scrollY;
+        let leftY = this.contentStartY + 8 + offsetY;
+        let rightY = this.contentStartY + 8 + offsetY;
+        const sectionGap = 10;
 
-        ctx.textAlign = 'left';
+        // ========== 左列 ==========
 
-        // 左列 - 基本操作
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillStyle = '#60A5FA';
-        ctx.fillText('🎮 基本操作', leftX, y);
+        // 基本操作
+        leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎮', '基本操作', [
+            '触摸左下角区域方向摇杆控制蛇的移动方向。蛇会自动前进，你只需改变它的方向。触摸右下角区域加速按钮可以加快蛇的速度。'
+        ], [
+            { key: '⬆', label: '上' }, { key: '⬇', label: '下' },
+            { key: '⬅', label: '左' }, { key: '➡', label: '右' },
+            { key: '⏸', label: '暂停' }, { key: '⚡', label: '加速' }
+        ]) + sectionGap;
 
-        ctx.font = '13px sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        y += lineHeight;
-        ctx.fillText('• 触摸左下角控制方向摇杆', leftX, y);
-        y += lineHeight;
-        ctx.fillText('• 触摸右下角加速按钮加快速度', leftX, y);
+        // 游戏目标
+        leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎯', '游戏目标', [
+            '按照屏幕上方显示的颜色顺序，吃掉对应颜色的小球。每吃掉一个正确颜色的小球，蛇就会变长一节，并且蛇身颜色会变为该小球的颜色。'
+        ]) + sectionGap;
 
-        y += lineHeight + 10;
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillStyle = '#60A5FA';
-        ctx.fillText('🎯 游戏目标', leftX, y);
+        // 游戏规则
+        leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '△', '游戏规则', [
+            '• 必须按照指定的颜色顺序吃小球',
+            '• 吃到错误颜色的小球或者撞到边界及自己会导致游戏结束'
+        ]) + sectionGap;
 
-        ctx.font = '13px sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        y += lineHeight;
-        ctx.fillText('• 按顺序吃掉对应颜色的小球', leftX, y);
-        y += lineHeight;
-        ctx.fillText('• 蛇身会变为吃掉的小球颜色', leftX, y);
+        // ========== 右列 ==========
 
-        y += lineHeight + 10;
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillStyle = '#60A5FA';
-        ctx.fillText('⚠️ 游戏规则', leftX, y);
+        // 关卡难度
+        rightY = this.renderLevelSection(ctx, this.rightColX, rightY, this.colWidth) + sectionGap;
 
-        ctx.font = '13px sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        y += lineHeight;
-        ctx.fillText('• 吃错颜色 = 游戏结束', leftX, y);
-        y += lineHeight;
-        ctx.fillText('• 撞墙 / 撞自己 = 游戏结束', leftX, y);
+        // 无尽模式
+        rightY = this.renderEndlessSection(ctx, this.rightColX, rightY, this.colWidth) + sectionGap;
 
-        // 右列 - 关卡说明
-        y = 90;
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillStyle = '#A855F7';
-        ctx.fillText('📊 关卡难度', rightX, y);
-
-        const levels = [
-            { name: '入门', color: '#4ade80', desc: '3色×5个' },
-            { name: '初级', color: '#22c55e', desc: '3色×6个' },
-            { name: '中级', color: '#facc15', desc: '4色×6个' },
-            { name: '进阶', color: '#fb923c', desc: '5色×7个' },
-            { name: '高级', color: '#f97316', desc: '6色×7个' },
-            { name: '专家', color: '#ef4444', desc: '7色×8个' },
-            { name: '大师', color: '#a855f7', desc: '8色×9个' },
-            { name: '宗师', color: '#ec4899', desc: '9色×9个' },
-            { name: '传说', color: '#f59e0b', desc: '9色×10个' }
-        ];
-
-        ctx.font = '12px sans-serif';
-        levels.forEach((level, i) => {
-            y += lineHeight - 2;
-            ctx.fillStyle = level.color;
-            ctx.fillText(`${level.name}：`, rightX, y);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-            ctx.fillText(level.desc, rightX + 50, y);
-        });
+        // 计算最大滚动
+        const maxContentY = Math.max(leftY, rightY);
+        this.maxScrollY = Math.max(0, maxContentY - this.contentStartY - this.viewportH + 20);
     }
 
-    update() { }
+    renderSection(ctx, x, y, w, icon, title, texts, controls = null) {
+        const padding = 10;
+        const lineHeight = 16;
+        let contentH = 30; // 标题高度
+
+        // 计算文本高度
+        texts.forEach(text => {
+            const lines = this.wrapText(ctx, text, w - padding * 2, '11px sans-serif');
+            contentH += lines.length * lineHeight;
+        });
+
+        // 控制按钮
+        if (controls) {
+            contentH += 35;
+        }
+
+        contentH += padding;
+
+        // 绘制面板
+        this.drawSectionPanel(ctx, x, y, w, contentH);
+
+        // 标题
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${icon} ${title}`, x + padding, y + padding);
+
+        // 文本内容
+        let textY = y + padding + 22;
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        texts.forEach(text => {
+            const lines = this.wrapText(ctx, text, w - padding * 2, '11px sans-serif');
+            lines.forEach(line => {
+                ctx.fillText(line, x + padding, textY);
+                textY += lineHeight;
+            });
+        });
+
+        // 控制按钮
+        if (controls) {
+            let ctrlX = x + padding;
+            let ctrlY = textY + 5;
+            controls.forEach(ctrl => {
+                this.roundRect(ctx, ctrlX, ctrlY, 32, 22, 5);
+                ctx.fillStyle = 'rgba(80, 70, 110, 0.5)';
+                ctx.fill();
+                ctx.font = '10px sans-serif';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ctrl.key, ctrlX + 12, ctrlY + 11);
+                ctx.fillText(ctrl.label, ctrlX + 25, ctrlY + 11);
+                ctrlX += 38;
+                if (ctrlX > x + w - 40) {
+                    ctrlX = x + padding;
+                    ctrlY += 28;
+                }
+            });
+        }
+
+        return y + contentH;
+    }
+
+    renderLevelSection(ctx, x, y, w) {
+        const padding = 10;
+        const lineHeight = 16;
+        const levels = [
+            { name: '入门：', color: '#4ade80', desc: '红→黄→蓝 (3色×5个)' },
+            { name: '初级：', color: '#22c55e', desc: '红→黄→蓝 (3色×6个)' },
+            { name: '中级：', color: '#facc15', desc: '红→黄→绿→蓝 (4色×6个)' },
+            { name: '进阶：', color: '#fb923c', desc: '红→橙→黄→绿→蓝 (5色×7个)' },
+            { name: '高级：', color: '#f97316', desc: '红→橙→黄→绿→蓝→紫 (6色×7个)' },
+            { name: '专家：', color: '#ef4444', desc: '红→橙→黄→绿→蓝→紫→青 (7色×8个)' },
+            { name: '大师：', color: '#a855f7', desc: '红→橙→黄→绿→蓝→紫→青→粉 (8色×9个)' },
+            { name: '宗师：', color: '#ec4899', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕 (9色×9个)' },
+            { name: '传说：', color: '#f59e0b', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕 (9色×10个)' }
+        ];
+
+        const contentH = 30 + levels.length * lineHeight + padding;
+        this.drawSectionPanel(ctx, x, y, w, contentH);
+
+        // 标题
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('📊 关卡难度', x + padding, y + padding);
+
+        // 关卡列表
+        let levelY = y + padding + 24;
+        ctx.font = '10px sans-serif';
+        levels.forEach(level => {
+            ctx.fillStyle = level.color;
+            ctx.fillText(level.name, x + padding, levelY);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.fillText(level.desc, x + padding + 38, levelY);
+            levelY += lineHeight;
+        });
+
+        return y + contentH;
+    }
+
+    renderEndlessSection(ctx, x, y, w) {
+        const padding = 10;
+        const contentH = 70;
+        this.drawSectionPanel(ctx, x, y, w, contentH);
+
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('∞ 无尽模式', x + padding, y + padding);
+
+        ctx.font = '10px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fillText('无尽模式是一个没有关卡限制的持续挑战模式，', x + padding, y + padding + 22);
+        ctx.fillText('考验你的反应速度和策略规划能力。', x + padding, y + padding + 36);
+
+        return y + contentH;
+    }
+
+    wrapText(ctx, text, maxWidth, font) {
+        ctx.font = font;
+        const words = text.split('');
+        const lines = [];
+        let currentLine = '';
+
+        words.forEach(char => {
+            const testLine = currentLine + char;
+            if (ctx.measureText(testLine).width > maxWidth) {
+                lines.push(currentLine);
+                currentLine = char;
+            } else {
+                currentLine = testLine;
+            }
+        });
+        if (currentLine) lines.push(currentLine);
+        return lines;
+    }
+
+    update() {
+        // 惯性滚动
+        if (!this.isDragging && Math.abs(this.velocity) > 0.5) {
+            this.scrollY += this.velocity;
+            this.velocity *= 0.92;
+            this.clampScroll();
+        }
+    }
+
+    clampScroll() {
+        if (this.scrollY < 0) {
+            this.scrollY = 0;
+            this.velocity = 0;
+        } else if (this.scrollY > this.maxScrollY) {
+            this.scrollY = this.maxScrollY;
+            this.velocity = 0;
+        }
+    }
 
     onTouchStart(e) {
         const touch = e.touches[0];
-        this.backButton.handleTouch(touch.clientX, touch.clientY);
+        const x = touch.clientX;
+        const y = touch.clientY;
+
+        // 返回按钮
+        const btn = this.backBtn;
+        if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
+            this.main.sceneManager.switchTo('menu');
+            return;
+        }
+
+        this.isDragging = true;
+        this.touchStartY = y;
+        this.touchStartScrollY = this.scrollY;
+        this.velocity = 0;
+        this.lastTouchY = y;
+        this.lastTouchTime = Date.now();
     }
 
-    onTouchMove(e) { }
-    onTouchEnd(e) { }
+    onTouchMove(e) {
+        if (!this.isDragging) return;
+        const touch = e.changedTouches[0];
+        const y = touch.clientY;
+        const deltaY = this.touchStartY - y;
+        this.scrollY = this.touchStartScrollY + deltaY;
+
+        // 边界弹性
+        if (this.scrollY < 0) {
+            this.scrollY *= 0.3;
+        } else if (this.scrollY > this.maxScrollY) {
+            this.scrollY = this.maxScrollY + (this.scrollY - this.maxScrollY) * 0.3;
+        }
+
+        const now = Date.now();
+        const dt = now - this.lastTouchTime;
+        if (dt > 0) {
+            this.velocity = (this.lastTouchY - y) / dt * 16;
+        }
+        this.lastTouchY = y;
+        this.lastTouchTime = now;
+    }
+
+    onTouchEnd(e) {
+        this.isDragging = false;
+        this.clampScroll();
+    }
+
     destroy() { }
 }
