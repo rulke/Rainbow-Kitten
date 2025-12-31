@@ -851,107 +851,128 @@ export default class GameScene {
     // ============ 触摸事件处理 ============
 
     onTouchStart(e) {
-        const touch = e.touches[0];
-        const x = touch.clientX;
-        const y = touch.clientY;
+        // 遍历所有触摸点（支持多点触控）
+        for (const touch of e.touches) {
+            const x = touch.clientX;
+            const y = touch.clientY;
+            const touchId = touch.identifier;
 
-        // 检查暂停按钮
-        if (this.pauseBtnPos) {
-            const dx = x - this.pauseBtnPos.x;
-            const dy = y - this.pauseBtnPos.y;
-            if (Math.sqrt(dx * dx + dy * dy) < this.pauseBtnPos.r + 10) {
-                this.togglePause();
+            // 检查暂停按钮
+            if (this.pauseBtnPos) {
+                const dx = x - this.pauseBtnPos.x;
+                const dy = y - this.pauseBtnPos.y;
+                if (Math.sqrt(dx * dx + dy * dy) < this.pauseBtnPos.r + 10) {
+                    this.togglePause();
+                    return;
+                }
+            }
+
+            if (this.isPaused) {
+                for (const btn of this.pauseMenuButtons) {
+                    if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
+                        if (btn.action === 'resume') this.resumeGame();
+                        else if (btn.action === 'restart') this.restartGame();
+                        else if (btn.action === 'quit') this.quitToMenu();
+                        else if (btn.action === 'settings') this.main.sceneManager.switchTo('settings');
+                        return;
+                    }
+                }
                 return;
             }
-        }
 
-        if (this.isPaused) {
-            for (const btn of this.pauseMenuButtons) {
-                if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
-                    if (btn.action === 'resume') this.resumeGame();
-                    else if (btn.action === 'restart') this.restartGame();
-                    else if (btn.action === 'quit') this.quitToMenu();
-                    else if (btn.action === 'settings') this.main.sceneManager.switchTo('settings');
-                    return;
+            if (this.isGameOver) {
+                for (const btn of this.gameOverButtons) {
+                    if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
+                        if (btn.action === 'restart') this.restartGame();
+                        else if (btn.action === 'quit') this.quitToMenu();
+                        return;
+                    }
                 }
+                return;
             }
-            return;
-        }
 
-        if (this.isGameOver) {
-            for (const btn of this.gameOverButtons) {
-                if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
-                    if (btn.action === 'restart') this.restartGame();
-                    else if (btn.action === 'quit') this.quitToMenu();
-                    return;
-                }
+            // 左下角区域 - 摇杆 (左半屏且下半屏)
+            const isLeftBottom = x < this.screenWidth / 2 && y > this.screenHeight / 2;
+            // 右下角区域 - 加速 (右半屏且下半屏)
+            const isRightBottom = x >= this.screenWidth / 2 && y > this.screenHeight / 2;
+
+            if (isLeftBottom && !this.joystick.visible) {
+                this.joystick.visible = true;
+                this.joystick.touchId = touchId;
+                this.joystick.baseX = x;
+                this.joystick.baseY = y;
+                this.joystick.centerX = x;
+                this.joystick.centerY = y;
+                this.joystick.knobX = 0;
+                this.joystick.knobY = 0;
             }
-            return;
-        }
-
-        // 左半屏 - 摇杆
-        if (x < this.screenWidth / 2) {
-            this.joystick.visible = true;
-            this.joystick.baseX = x;
-            this.joystick.baseY = y;
-            this.joystick.centerX = x;
-            this.joystick.centerY = y;
-            this.joystick.knobX = 0;
-            this.joystick.knobY = 0;
-        }
-        // 右半屏 - 加速
-        else {
-            this.speedButton.visible = true;
-            this.speedButton.baseX = x;
-            this.speedButton.baseY = y;
-            this.speedButton.pressed = true;
-            this.gameState.setSpeedBoost(true);
+            else if (isRightBottom && !this.speedButton.visible) {
+                this.speedButton.visible = true;
+                this.speedButton.touchId = touchId;
+                this.speedButton.baseX = x;
+                this.speedButton.baseY = y;
+                this.speedButton.pressed = true;
+                this.gameState.setSpeedBoost(true);
+            }
         }
     }
 
     onTouchMove(e) {
         if (this.isPaused || this.isGameOver) return;
 
-        const touch = e.changedTouches[0];
-        const x = touch.clientX;
-        const y = touch.clientY;
+        // 遍历所有变化的触摸点
+        for (const touch of e.changedTouches) {
+            const x = touch.clientX;
+            const y = touch.clientY;
+            const touchId = touch.identifier;
 
-        if (this.joystick.visible && x < this.screenWidth / 2) {
-            const dx = x - this.joystick.centerX;
-            const dy = y - this.joystick.centerY;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            const maxRadius = 40;
+            // 摇杆移动 - 只响应对应的触摸点
+            if (this.joystick.visible && this.joystick.touchId === touchId) {
+                const dx = x - this.joystick.centerX;
+                const dy = y - this.joystick.centerY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const maxRadius = 40;
 
-            if (distance > maxRadius) {
-                const ratio = maxRadius / distance;
-                this.joystick.knobX = dx * ratio;
-                this.joystick.knobY = dy * ratio;
-            } else {
-                this.joystick.knobX = dx;
-                this.joystick.knobY = dy;
-            }
-
-            if (distance > 10) {
-                if (Math.abs(dx) > Math.abs(dy)) {
-                    this.gameState.setDirection({ x: dx > 0 ? 1 : -1, y: 0 });
+                if (distance > maxRadius) {
+                    const ratio = maxRadius / distance;
+                    this.joystick.knobX = dx * ratio;
+                    this.joystick.knobY = dy * ratio;
                 } else {
-                    this.gameState.setDirection({ x: 0, y: dy > 0 ? 1 : -1 });
+                    this.joystick.knobX = dx;
+                    this.joystick.knobY = dy;
+                }
+
+                if (distance > 10) {
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        this.gameState.setDirection({ x: dx > 0 ? 1 : -1, y: 0 });
+                    } else {
+                        this.gameState.setDirection({ x: 0, y: dy > 0 ? 1 : -1 });
+                    }
                 }
             }
         }
     }
 
     onTouchEnd(e) {
-        if (this.joystick.visible) {
-            this.joystick.visible = false;
-            this.joystick.knobX = 0;
-            this.joystick.knobY = 0;
-        }
+        // 遍历所有结束的触摸点
+        for (const touch of e.changedTouches) {
+            const touchId = touch.identifier;
 
-        if (this.speedButton.visible) {
-            this.speedButton.visible = false;
-            this.speedButton.pressed = false;
-            this.gameState.setSpeedBoost(false);
+            // 摇杆结束
+            if (this.joystick.visible && this.joystick.touchId === touchId) {
+                this.joystick.visible = false;
+                this.joystick.touchId = null;
+                this.joystick.knobX = 0;
+                this.joystick.knobY = 0;
+            }
+
+            // 加速按钮结束
+            if (this.speedButton.visible && this.speedButton.touchId === touchId) {
+                this.speedButton.visible = false;
+                this.speedButton.touchId = null;
+                this.speedButton.pressed = false;
+                this.gameState.setSpeedBoost(false);
+            }
         }
     }
 
