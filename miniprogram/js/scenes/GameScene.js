@@ -226,7 +226,7 @@ export default class GameScene {
             },
             {
                 x: centerX - btnWidth / 2, y: centerY - 20 + 3 * (btnHeight + gap), w: btnWidth, h: btnHeight,
-                colors: ['#EC4899', '#DB2777'], text: '退出到主菜单', icon: '🏠', action: 'quit'
+                colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
             }
         ];
     }
@@ -398,11 +398,11 @@ export default class GameScene {
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 0;
 
-        // 绘制渐变背景
+        // 渐变背景
         const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#2e1065');
-        gradient.addColorStop(0.5, '#701a75');
-        gradient.addColorStop(1, '#be185d');
+        gradient.addColorStop(0, '#550bddff');
+        gradient.addColorStop(0.5, '#840fd1ff');
+        gradient.addColorStop(1, '#d113c1ff');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
@@ -476,8 +476,8 @@ export default class GameScene {
         ctx.fillText(`🏆 ${levelText}`, hudCenterX + 35, hudY + hudHeight / 2);
         ctx.fillText(`⭐ ${gs.score}`, hudCenterX + 105, hudY + hudHeight / 2);
 
-        // HUD右侧部分 - 目标
-        const hudRightX = this.gameX + this.gameWidth - 130;
+        // HUD右侧部分 - 目标 (向左移动)
+        const hudRightX = this.gameX + this.gameWidth - 180;
         const hudRightW = 90;
         this.drawGlassPanel(ctx, hudRightX, hudY, hudRightW, hudHeight, hudHeight / 2);
 
@@ -498,9 +498,11 @@ export default class GameScene {
         ctx.textAlign = 'left';
         ctx.fillText(colorMap[targetColor]?.name || '', hudRightX + 68, hudY + hudHeight / 2);
 
-        // 暂停按钮 (独立在右侧)
-        const pauseX = this.gameX + this.gameWidth - 20;
-        this.roundRect(ctx, pauseX - 14, hudY, 28, hudHeight, hudHeight / 2);
+        // 暂停按钮 - 横版胶囊条
+        const pauseBtnW = 50;
+        const pauseBtnH = hudHeight;
+        const pauseX = this.gameX + this.gameWidth - pauseBtnW - 20;
+        this.roundRect(ctx, pauseX, hudY, pauseBtnW, pauseBtnH, pauseBtnH / 2);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
@@ -510,9 +512,9 @@ export default class GameScene {
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('⏸', pauseX, hudY + hudHeight / 2 + 1);
+        ctx.fillText('⏸', pauseX + pauseBtnW / 2, hudY + hudHeight / 2 + 1);
 
-        this.pauseBtnPos = { x: pauseX, y: hudY + hudHeight / 2, r: 14 };
+        this.pauseBtnPos = { x: pauseX + pauseBtnW / 2, y: hudY + hudHeight / 2, r: pauseBtnW / 2 };
 
         ctx.restore();
     }
