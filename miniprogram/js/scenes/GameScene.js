@@ -205,38 +205,42 @@ export default class GameScene {
     }
 
     createPauseMenuButtons() {
-        const centerX = this.screenWidth / 2;
-        const centerY = this.screenHeight / 2;
-        const btnWidth = 200;
-        const btnHeight = 44;
-        const gap = 12;
+        // 基于游戏区域居中
+        const centerX = this.gameX + this.gameWidth / 2;
+        const centerY = this.gameY + this.gameHeight / 2;
+        const btnWidth = 180;
+        const btnHeight = 32;
+        const gap = 5;
+
+        const startY = centerY - 25;
 
         this.pauseMenuButtons = [
             {
-                x: centerX - btnWidth / 2, y: centerY - 20, w: btnWidth, h: btnHeight,
+                x: centerX - btnWidth / 2, y: startY, w: btnWidth, h: btnHeight,
                 colors: ['#10B981', '#059669'], text: '继续游戏', icon: '▶', action: 'resume'
             },
             {
-                x: centerX - btnWidth / 2, y: centerY - 20 + (btnHeight + gap), w: btnWidth, h: btnHeight,
+                x: centerX - btnWidth / 2, y: startY + (btnHeight + gap), w: btnWidth, h: btnHeight,
                 colors: ['#8B5CF6', '#6366F1'], text: '重新开始', icon: '↻', action: 'restart'
             },
             {
-                x: centerX - btnWidth / 2, y: centerY - 20 + 2 * (btnHeight + gap), w: btnWidth, h: btnHeight,
+                x: centerX - btnWidth / 2, y: startY + 2 * (btnHeight + gap), w: btnWidth, h: btnHeight,
                 colors: ['#0EA5E9', '#0284C7'], text: '设置', icon: '⚙', action: 'settings'
             },
             {
-                x: centerX - btnWidth / 2, y: centerY - 20 + 3 * (btnHeight + gap), w: btnWidth, h: btnHeight,
+                x: centerX - btnWidth / 2, y: startY + 3 * (btnHeight + gap), w: btnWidth, h: btnHeight,
                 colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
             }
         ];
     }
 
     createGameOverButtons() {
-        const centerX = this.screenWidth / 2;
-        const centerY = this.screenHeight / 2 + 80;
-        const btnWidth = 200;
-        const btnHeight = 44;
-        const gap = 12;
+        // 基于游戏区域居中
+        const centerX = this.gameX + this.gameWidth / 2;
+        const centerY = this.gameY + this.gameHeight / 2 + 85;
+        const btnWidth = 180;
+        const btnHeight = 30;
+        const gap = 3;
 
         this.gameOverButtons = [
             {
@@ -714,10 +718,11 @@ export default class GameScene {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
-        const centerX = this.screenWidth / 2;
-        const centerY = this.screenHeight / 2;
-        const panelW = 280;
-        const panelH = 260;
+        // 基于游戏区域居中
+        const centerX = this.gameX + this.gameWidth / 2;
+        const centerY = this.gameY + this.gameHeight / 2;
+        const panelW = 210;
+        const panelH = 250;
 
         // 玻璃面板
         ctx.save();
@@ -763,10 +768,11 @@ export default class GameScene {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
-        const centerX = this.screenWidth / 2;
-        const centerY = this.screenHeight / 2;
-        const panelW = 280;
-        const panelH = 320;
+        // 基于游戏区域居中
+        const centerX = this.gameX + this.gameWidth / 2;
+        const centerY = this.gameY + this.gameHeight / 2;
+        const panelW = 240;
+        const panelH = 300;
         const stats = this.gameState.getStats();
 
         // 玻璃面板
