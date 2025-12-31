@@ -73,9 +73,14 @@ export default class GameScene {
         const gs = this.gameState;
         const aspectRatio = gs.canvasWidth / gs.canvasHeight;
 
-        // 计算游戏区域大小 (留出HUD空间)
-        const maxWidth = this.screenWidth * 0.92;
-        const maxHeight = this.screenHeight * 0.75;
+        // 计算游戏区域大小 (接近全屏)
+        const safeLeft = 70;  // 左侧颜色计数区域
+        const safeRight = 70; // 右侧系统UI
+        const safeTop = 50;   // HUD区域
+        const safeBottom = 20;
+
+        const maxWidth = this.screenWidth - safeLeft - safeRight;
+        const maxHeight = this.screenHeight - safeTop - safeBottom;
 
         if (maxWidth / maxHeight > aspectRatio) {
             this.gameHeight = maxHeight;
@@ -85,9 +90,9 @@ export default class GameScene {
             this.gameHeight = maxWidth / aspectRatio;
         }
 
-        // 居中游戏区域
-        this.gameX = (this.screenWidth - this.gameWidth) / 2;
-        this.gameY = (this.screenHeight - this.gameHeight) / 2 + 25;
+        // 游戏区域位置
+        this.gameX = safeLeft + (maxWidth - this.gameWidth) / 2;
+        this.gameY = safeTop;
 
         // 计算单元格大小
         this.cellWidth = this.gameWidth / (gs.canvasWidth / gs.gridSize);
@@ -132,8 +137,8 @@ export default class GameScene {
         ctx.save();
         this.roundRect(ctx, x, y, w, h, radius);
 
-        // 玻璃背景
-        ctx.fillStyle = 'rgba(30, 20, 50, 0.75)';
+        // 玻璃背景 - 与原CSS一致
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
         ctx.fill();
 
         // 边框光晕
@@ -416,65 +421,80 @@ export default class GameScene {
     renderHUD(ctx) {
         const gs = this.gameState;
         const targetColor = gs.getCurrentTargetColor();
-        const hudY = 8;
-        const hudHeight = 36;
+        const hudY = 10;
+        const hudHeight = 34;
 
-        // 玻璃态HUD栏
-        this.drawGlassPanel(ctx, this.gameX, hudY, this.gameWidth, hudHeight, 18);
+        // HUD左侧部分 - 顺序
+        const hudLeftX = this.gameX;
+        const hudLeftW = 150;
+        this.drawGlassPanel(ctx, hudLeftX, hudY, hudLeftW, hudHeight, hudHeight / 2);
 
         ctx.save();
-
-        // 顺序标签和颜色圆点
-        ctx.font = '14px sans-serif';
-        ctx.fillStyle = '#AAAAAA';
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('顺序', this.gameX + 15, hudY + hudHeight / 2);
+        ctx.fillText('顺序', hudLeftX + 12, hudY + hudHeight / 2);
 
-        let orderX = this.gameX + 60;
+        let orderX = hudLeftX + 50;
         gs.colorOrder.forEach((color, index) => {
             ctx.fillStyle = colorMap[color]?.hex || '#FFF';
-            ctx.globalAlpha = index === gs.currentColorIndex ? 1 : 0.5;
+            ctx.globalAlpha = index === gs.currentColorIndex ? 1 : 0.4;
             ctx.beginPath();
-            ctx.arc(orderX, hudY + hudHeight / 2, 8, 0, Math.PI * 2);
+            ctx.arc(orderX, hudY + hudHeight / 2, 7, 0, Math.PI * 2);
             ctx.fill();
             ctx.globalAlpha = 1;
-            orderX += 22;
+            orderX += 18;
         });
 
-        // 关卡/分数
+        // HUD中间部分 - 关卡/分数
+        const hudCenterX = this.gameX + this.gameWidth / 2 - 70;
+        const hudCenterW = 140;
+        this.drawGlassPanel(ctx, hudCenterX, hudY, hudCenterW, hudHeight, hudHeight / 2);
+
         const levelText = this.isEndless ? '∞' : this.levelId;
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = 'bold 13px sans-serif';
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'center';
-        ctx.fillText(`🏆 ${levelText}`, this.gameX + this.gameWidth / 2 - 40, hudY + hudHeight / 2);
-        ctx.fillText(`⭐ ${gs.score}`, this.gameX + this.gameWidth / 2 + 40, hudY + hudHeight / 2);
+        ctx.fillText(`🏆 ${levelText}`, hudCenterX + 35, hudY + hudHeight / 2);
+        ctx.fillText(`⭐ ${gs.score}`, hudCenterX + 105, hudY + hudHeight / 2);
 
-        // 目标颜色显示
-        const targetX = this.gameX + this.gameWidth - 80;
-        ctx.font = '14px sans-serif';
-        ctx.fillStyle = '#AAAAAA';
+        // HUD右侧部分 - 目标
+        const hudRightX = this.gameX + this.gameWidth - 130;
+        const hudRightW = 90;
+        this.drawGlassPanel(ctx, hudRightX, hudY, hudRightW, hudHeight, hudHeight / 2);
+
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
         ctx.textAlign = 'left';
-        ctx.fillText('目标', targetX, hudY + hudHeight / 2);
+        ctx.fillText('目标', hudRightX + 12, hudY + hudHeight / 2);
 
         // 目标颜色圆点
         ctx.fillStyle = colorMap[targetColor]?.hex || '#FF0000';
         ctx.beginPath();
-        ctx.arc(targetX + 45, hudY + hudHeight / 2, 10, 0, Math.PI * 2);
+        ctx.arc(hudRightX + 55, hudY + hudHeight / 2, 8, 0, Math.PI * 2);
         ctx.fill();
 
-        // 暂停按钮
-        const pauseX = this.gameX + this.gameWidth - 25;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.beginPath();
-        ctx.arc(pauseX, hudY + hudHeight / 2, 14, 0, Math.PI * 2);
+        // 目标颜色名称
+        ctx.fillStyle = colorMap[targetColor]?.hex || '#FF0000';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(colorMap[targetColor]?.name || '', hudRightX + 68, hudY + hudHeight / 2);
+
+        // 暂停按钮 (独立在右侧)
+        const pauseX = this.gameX + this.gameWidth - 20;
+        this.roundRect(ctx, pauseX - 14, hudY, 28, hudHeight, hudHeight / 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('⏸', pauseX, hudY + hudHeight / 2 + 1);
 
-        // 保存暂停按钮位置用于点击检测
         this.pauseBtnPos = { x: pauseX, y: hudY + hudHeight / 2, r: 14 };
 
         ctx.restore();
@@ -607,73 +627,104 @@ export default class GameScene {
     renderJoystick(ctx) {
         if (!this.joystick.visible) return;
 
-        // 摇杆底座 (玻璃效果)
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        // 摇杆底座 (玻璃效果) - 与原CSS一致
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
         ctx.beginPath();
-        ctx.arc(this.joystick.baseX, this.joystick.baseY, 55, 0, Math.PI * 2);
+        ctx.arc(this.joystick.baseX, this.joystick.baseY, 35, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1;
         ctx.stroke();
 
-        // 摇杆球
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        // 摇杆球 - 白色实心
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
         ctx.beginPath();
         ctx.arc(
             this.joystick.baseX + this.joystick.knobX,
             this.joystick.baseY + this.joystick.knobY,
-            28, 0, Math.PI * 2
+            16, 0, Math.PI * 2
         );
         ctx.fill();
+
+        // 摇杆球阴影
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
     }
 
     renderSpeedButton(ctx) {
         if (!this.speedButton.visible) return;
 
-        const color = this.speedButton.pressed ? 'rgba(255, 100, 100, 0.5)' : 'rgba(255, 255, 255, 0.2)';
-        ctx.fillStyle = color;
+        ctx.save();
+
+        // 按钮底座 - 金色主题
+        const baseColor = this.speedButton.pressed
+            ? 'rgba(251, 191, 36, 0.8)'
+            : 'rgba(251, 191, 36, 0.2)';
+        const borderColor = this.speedButton.pressed
+            ? 'rgba(253, 224, 71, 1)'
+            : 'rgba(251, 191, 36, 0.5)';
+
+        ctx.fillStyle = baseColor;
         ctx.beginPath();
-        ctx.arc(this.speedButton.baseX, this.speedButton.baseY, 45, 0, Math.PI * 2);
+        ctx.arc(this.speedButton.baseX, this.speedButton.baseY, 32, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1;
         ctx.stroke();
 
-        ctx.font = 'bold 28px sans-serif';
-        ctx.fillStyle = '#FFF';
+        // 闪电图标
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillStyle = this.speedButton.pressed ? '#FFFFFF' : '#fbbf24';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('⚡', this.speedButton.baseX, this.speedButton.baseY);
+
+        ctx.restore();
     }
 
     renderPauseMenu(ctx) {
-        // 半透明遮罩
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        // 半透明遮罩 - 与原CSS一致
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
         const centerX = this.screenWidth / 2;
         const centerY = this.screenHeight / 2;
         const panelW = 280;
-        const panelH = 300;
+        const panelH = 260;
 
         // 玻璃面板
-        this.drawGlassPanel(ctx, centerX - panelW / 2, centerY - panelH / 2 - 20, panelW, panelH, 20);
+        ctx.save();
+        this.roundRect(ctx, centerX - panelW / 2, centerY - panelH / 2, panelW, panelH, 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
 
-        // 暂停图标
-        ctx.fillStyle = '#F97316';
+        // 暂停图标 - 橙色渐变圆圈
+        const iconY = centerY - panelH / 2 + 40;
+        ctx.save();
+        const iconGrad = ctx.createLinearGradient(centerX - 25, iconY - 25, centerX + 25, iconY + 25);
+        iconGrad.addColorStop(0, '#92400e');
+        iconGrad.addColorStop(1, '#b45309');
+        ctx.fillStyle = iconGrad;
         ctx.beginPath();
-        ctx.arc(centerX, centerY - panelH / 2 + 20, 24, 0, Math.PI * 2);
+        ctx.arc(centerX, iconY, 25, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 20px sans-serif';
+        ctx.font = 'bold 18px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('⏸', centerX, centerY - panelH / 2 + 21);
+        ctx.fillText('⏸', centerX, iconY);
+        ctx.restore();
 
         // 标题
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 24px sans-serif';
-        ctx.fillText('游戏暂停', centerX, centerY - panelH / 2 + 65);
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('游戏暂停', centerX, iconY + 45);
 
         // 按钮
         this.pauseMenuButtons.forEach(btn => {
@@ -682,51 +733,69 @@ export default class GameScene {
     }
 
     renderGameOverScreen(ctx) {
-        // 半透明遮罩
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+        // 半透明遮罩 - 与原CSS一致
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
         const centerX = this.screenWidth / 2;
         const centerY = this.screenHeight / 2;
-        const panelW = 320;
-        const panelH = 380;
+        const panelW = 280;
+        const panelH = 320;
         const stats = this.gameState.getStats();
 
         // 玻璃面板
-        this.drawGlassPanel(ctx, centerX - panelW / 2, centerY - panelH / 2 - 10, panelW, panelH, 20);
+        ctx.save();
+        this.roundRect(ctx, centerX - panelW / 2, centerY - panelH / 2, panelW, panelH, 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
 
-        // 结果图标
-        const iconColor = this.isLevelComplete ? '#10B981' : '#EC4899';
-        ctx.fillStyle = iconColor;
+        // 结果图标 - 渐变圆圈
+        const iconY = centerY - panelH / 2 + 30;
+        ctx.save();
+        const iconGrad = ctx.createLinearGradient(centerX - 15, iconY - 15, centerX + 15, iconY + 15);
+        if (this.isLevelComplete) {
+            iconGrad.addColorStop(0, '#059669');
+            iconGrad.addColorStop(1, '#10b981');
+        } else {
+            iconGrad.addColorStop(0, '#be185d');
+            iconGrad.addColorStop(1, '#ec4899');
+        }
+        ctx.fillStyle = iconGrad;
         ctx.beginPath();
-        ctx.arc(centerX, centerY - panelH / 2 + 30, 24, 0, Math.PI * 2);
+        ctx.arc(centerX, iconY, 15, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 18px sans-serif';
+        ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(this.isLevelComplete ? '✓' : '✕', centerX, centerY - panelH / 2 + 31);
+        ctx.fillText(this.isLevelComplete ? '✓' : '✕', centerX, iconY);
+        ctx.restore();
 
         // 标题
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 24px sans-serif';
-        ctx.fillText(this.isLevelComplete ? '关卡完成！' : '游戏结束', centerX, centerY - panelH / 2 + 75);
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(this.isLevelComplete ? '关卡完成！' : '游戏结束', centerX, iconY + 32);
 
         // 原因
-        ctx.font = '14px sans-serif';
-        ctx.fillStyle = '#AAAAAA';
-        ctx.fillText(this.gameOverReason, centerX, centerY - panelH / 2 + 100);
+        ctx.font = '10px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.fillText(this.gameOverReason, centerX, iconY + 50);
 
         // 统计信息 (2x2网格)
-        const boxW = 120;
-        const boxH = 55;
-        const boxGap = 12;
+        const boxW = 110;
+        const boxH = 45;
+        const boxGap = 4;
         const boxStartX = centerX - boxW - boxGap / 2;
-        const boxStartY = centerY - panelH / 2 + 120;
+        const boxStartY = iconY + 65;
 
         const statsData = [
             { label: '得分', value: stats.score },
-            { label: '关卡', value: this.isEndless ? '无尽' : stats.level },
+            { label: '关卡', value: this.isEndless ? '∞' : stats.level },
             { label: '蛇的长度', value: stats.snakeLength },
             { label: '吃到的食物', value: stats.foodEaten }
         ];
@@ -738,34 +807,40 @@ export default class GameScene {
             const by = boxStartY + row * (boxH + boxGap);
 
             // 统计框背景
-            this.roundRect(ctx, bx, by, boxW, boxH, 10);
-            ctx.fillStyle = 'rgba(50, 40, 70, 0.6)';
+            this.roundRect(ctx, bx, by, boxW, boxH, 8);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
             ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
 
-            // 数值
-            ctx.font = 'bold 22px sans-serif';
-            ctx.fillStyle = '#FFFFFF';
+            // 数值 - 紫色
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillStyle = '#a78bfa';
             ctx.textAlign = 'center';
-            ctx.fillText(stat.value, bx + boxW / 2, by + 22);
+            ctx.fillText(stat.value, bx + boxW / 2, by + 18);
 
             // 标签
-            ctx.font = '12px sans-serif';
-            ctx.fillStyle = '#888888';
-            ctx.fillText(stat.label, bx + boxW / 2, by + 44);
+            ctx.font = '9px sans-serif';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.fillText(stat.label, bx + boxW / 2, by + 36);
         });
 
         // 完成的颜色循环
-        const cyclesY = boxStartY + 2 * (boxH + boxGap) + 5;
-        this.roundRect(ctx, centerX - boxW - boxGap / 2, cyclesY, boxW * 2 + boxGap, 45, 10);
-        ctx.fillStyle = 'rgba(50, 40, 70, 0.6)';
+        const cyclesY = boxStartY + 2 * (boxH + boxGap) + 2;
+        this.roundRect(ctx, centerX - boxW - boxGap / 2, cyclesY, boxW * 2 + boxGap, 38, 8);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
         ctx.font = 'bold 18px sans-serif';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(stats.cycles || 0, centerX, cyclesY + 18);
-        ctx.font = '12px sans-serif';
-        ctx.fillStyle = '#888888';
-        ctx.fillText('完成的颜色循环', centerX, cyclesY + 36);
+        ctx.fillStyle = '#a78bfa';
+        ctx.fillText(stats.cycles || 0, centerX, cyclesY + 14);
+        ctx.font = '9px sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        ctx.fillText('完成的颜色循环', centerX, cyclesY + 30);
 
         // 按钮
         this.gameOverButtons.forEach(btn => {
