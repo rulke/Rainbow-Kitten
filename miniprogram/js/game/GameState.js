@@ -1,9 +1,11 @@
-// utils/game-state.js
-// 游戏状态管理
+/**
+ * 游戏状态管理 - 小游戏版本 (ES6 模块)
+ * 从原小程序代码迁移
+ */
 
-const { colorMap, levelData, GRID_SIZE, CANVAS_WIDTH, CANVAS_HEIGHT, SPEED_BOOST_MULTIPLIER, endlessModeConfig } = require('./constants');
+import { colorMap, levelData, GRID_SIZE, CANVAS_WIDTH, CANVAS_HEIGHT, SPEED_BOOST_MULTIPLIER, endlessModeConfig } from './constants';
 
-class GameState {
+export default class GameState {
     constructor() {
         this.reset();
     }
@@ -21,6 +23,7 @@ class GameState {
         this.gameMode = 'level'; // 'level' or 'endless'
 
         // 蛇的状态
+        this.snake = [];
         this.direction = { x: 1, y: 0 };
         this.nextDirection = { x: 1, y: 0 };
 
@@ -249,7 +252,7 @@ class GameState {
     update(dt) {
         if (this.isGameOver || this.isPaused) return null;
 
-        // 更新食物动画 (与帧率解耦，但平滑动画仍依赖每帧调用)
+        // 更新食物动画
         this.updateFoods();
 
         // 累加时间
@@ -500,5 +503,3 @@ class GameState {
         };
     }
 }
-
-module.exports = GameState;

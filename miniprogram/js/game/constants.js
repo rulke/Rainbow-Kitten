@@ -1,19 +1,23 @@
-// utils/constants.js
-// 颜色映射
-const colorMap = {
-    'red': { hex: '#FF0000', name: '红' },
-    'orange': { hex: '#FF7F00', name: '橙' },
-    'yellow': { hex: '#FFFF00', name: '黄' },
-    'green': { hex: '#00FF00', name: '绿' },
-    'blue': { hex: '#0000FF', name: '蓝' },
-    'purple': { hex: '#800080', name: '紫' },
-    'cyan': { hex: '#00FFFF', name: '青' },
-    'pink': { hex: '#FF69B4', name: '粉' },
+/**
+ * 游戏常量和关卡配置
+ * 从原小程序代码迁移
+ */
+
+// 颜色配置
+export const colorMap = {
+    'red': { hex: '#FF6B6B', name: '红' },
+    'orange': { hex: '#FF9F43', name: '橙' },
+    'yellow': { hex: '#FECA57', name: '黄' },
+    'green': { hex: '#5CD85C', name: '绿' },
+    'blue': { hex: '#54A0FF', name: '蓝' },
+    'purple': { hex: '#A55EEA', name: '紫' },
+    'cyan': { hex: '#00CEC9', name: '青' },
+    'pink': { hex: '#FD79A8', name: '粉' },
     'brown': { hex: '#8B4513', name: '棕' }
 };
 
 // 关卡配置 (9关卡)
-const levelData = [
+export const levelData = [
     {
         id: 1,
         name: '入门',
@@ -89,27 +93,19 @@ const levelData = [
 ];
 
 // 游戏常量 (横向比例，保持格子为正方形)
-const GRID_SIZE = 20;
-const CANVAS_WIDTH = 1600;  // 宽度增加 (80格 x 30格 = 2400个格子)
-const CANVAS_HEIGHT = 600;
-const SPEED_BOOST_MULTIPLIER = 0.7; // 加速时速度为原来的70%（快30%）
+export const GRID_SIZE = 20;
+export const CANVAS_WIDTH = 1600;  // 宽度增加 (80格 x 30格)
+export const CANVAS_HEIGHT = 600;
+export const CANVAS_COLS = CANVAS_WIDTH / GRID_SIZE;
+export const CANVAS_ROWS = CANVAS_HEIGHT / GRID_SIZE;
+export const SPEED_BOOST_MULTIPLIER = 0.7; // 加速时速度为原来的70%（快30%）
 
 // 无尽模式配置
-const endlessModeConfig = {
+export const endlessModeConfig = {
     maxColors: 9,
     maxBallsPerColor: 10,
     initialColors: 5,
     initialBallsPerColor: 5,
     scorePerBall: 10,
     pointsForNewBall: 30
-};
-
-module.exports = {
-    colorMap,
-    levelData,
-    GRID_SIZE,
-    CANVAS_WIDTH,
-    CANVAS_HEIGHT,
-    SPEED_BOOST_MULTIPLIER,
-    endlessModeConfig
 };
