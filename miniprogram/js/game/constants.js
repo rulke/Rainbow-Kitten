@@ -94,8 +94,8 @@ export const levelData = [
 
 // 游戏常量 (横向比例，保持格子为正方形)
 export const GRID_SIZE = 20;
-export const CANVAS_WIDTH = 1600;  // 宽度增加 (80格 x 30格)
-export const CANVAS_HEIGHT = 600;
+export const CANVAS_WIDTH = 1600;  // 宽度 (80格)
+export const CANVAS_HEIGHT = 800;  // 高度增加 (40格) - 填充底部区域
 export const CANVAS_COLS = CANVAS_WIDTH / GRID_SIZE;
 export const CANVAS_ROWS = CANVAS_HEIGHT / GRID_SIZE;
 export const SPEED_BOOST_MULTIPLIER = 0.7; // 加速时速度为原来的70%（快30%）

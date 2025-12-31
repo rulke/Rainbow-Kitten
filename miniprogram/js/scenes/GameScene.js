@@ -74,10 +74,10 @@ export default class GameScene {
         const aspectRatio = gs.canvasWidth / gs.canvasHeight;
 
         // 计算游戏区域大小 (接近全屏)
-        const safeLeft = 70;  // 左侧颜色计数区域
-        const safeRight = 70; // 右侧系统UI
+        const safeLeft = 50;  // 左侧颜色计数区域
+        const safeRight = 50; // 右侧系统UI
         const safeTop = 50;   // HUD区域
-        const safeBottom = 20;
+        const safeBottom = 15; // 底部留很小的边距
 
         const maxWidth = this.screenWidth - safeLeft - safeRight;
         const maxHeight = this.screenHeight - safeTop - safeBottom;
@@ -90,9 +90,9 @@ export default class GameScene {
             this.gameHeight = maxWidth / aspectRatio;
         }
 
-        // 游戏区域位置
+        // 游戏区域位置 - 垂直居中
         this.gameX = safeLeft + (maxWidth - this.gameWidth) / 2;
-        this.gameY = safeTop;
+        this.gameY = safeTop + (maxHeight - this.gameHeight) / 2;
 
         // 计算单元格大小
         this.cellWidth = this.gameWidth / (gs.canvasWidth / gs.gridSize);
