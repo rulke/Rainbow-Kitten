@@ -23,14 +23,9 @@ GameGlobal.screenWidth = screenWidth;
 GameGlobal.screenHeight = screenHeight;
 GameGlobal.devicePixelRatio = devicePixelRatio;
 
-// requestAnimationFrame 适配
-GameGlobal.requestAnimationFrame = function (callback) {
-    return sharedCanvas.requestAnimationFrame(callback);
-};
-
-GameGlobal.cancelAnimationFrame = function (id) {
-    return sharedCanvas.cancelAnimationFrame(id);
-};
+// 触摸事件适配
+GameGlobal.innerWidth = screenWidth;
+GameGlobal.innerHeight = screenHeight;
 
 // Image 适配
 GameGlobal.Image = function () {
@@ -41,10 +36,6 @@ GameGlobal.Image = function () {
 GameGlobal.Audio = function () {
     return wx.createInnerAudioContext();
 };
-
-// 触摸事件适配
-GameGlobal.innerWidth = screenWidth;
-GameGlobal.innerHeight = screenHeight;
 
 // 导出 Canvas
 export default sharedCanvas;
