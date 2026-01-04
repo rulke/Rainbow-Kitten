@@ -470,16 +470,16 @@ export default class GameState {
             if (food.color === currentTargetColor) {
                 // 缩放动画
                 if (food.growing) {
-                    food.scale += 0.02;
+                    food.scale += 0.035;
                     if (food.scale >= 1.2) food.growing = false;
                 } else {
-                    food.scale -= 0.02;
+                    food.scale -= 0.035;
                     if (food.scale <= 0.8) food.growing = true;
                 }
 
                 // 透明度闪烁
                 food.blinking = true;
-                food.opacity = 0.7 + 0.3 * Math.sin(Date.now() / 100);
+                food.opacity = 0.7 + 0.3 * Math.sin(Date.now() / 90);
             } else {
                 // 非目标颜色保持静止
                 food.scale = 1;

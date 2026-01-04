@@ -650,14 +650,14 @@ export default class GameScene {
             const radius = this.cellWidth / 2 - 1;
             ctx.fillStyle = colorMap[food.color]?.hex || '#FFF';
             ctx.shadowColor = colorMap[food.color]?.hex || '#FFF';
-            ctx.shadowBlur = 8;
+            ctx.shadowBlur = 1.2;
             ctx.beginPath();
             ctx.arc(0, 0, radius, 0, Math.PI * 2);
             ctx.fill();
             ctx.shadowBlur = 0;
 
             // 高光效果
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
             ctx.beginPath();
             ctx.arc(-radius / 3, -radius / 3, radius / 3, 0, Math.PI * 2);
             ctx.fill();
