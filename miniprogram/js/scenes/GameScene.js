@@ -429,8 +429,8 @@ export default class GameScene {
         // 绘制加速按钮
         this.renderSpeedButton(ctx);
 
-        // 绘制暂停菜单
-        if (this.isPaused) {
+        // 绘制暂停菜单（设置面板打开时不显示）
+        if (this.isPaused && !this.showSettings) {
             this.renderPauseMenu(ctx);
         }
 
@@ -439,7 +439,7 @@ export default class GameScene {
             this.renderGameOverScreen(ctx);
         }
 
-        // 绘制设置弹窗（覆盖在暂停菜单之上）
+        // 绘制设置弹窗（独立显示，不与暂停菜单重叠）
         if (this.showSettings) {
             this.renderSettingsPanel(ctx);
         }
@@ -771,7 +771,7 @@ export default class GameScene {
 
     renderSettingsPanel(ctx) {
         // 半透明遮罩 - 与暂停菜单一致
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
         ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
 
         // 基于游戏区域居中
@@ -783,7 +783,7 @@ export default class GameScene {
         // 玻璃面板 - 与暂停菜单一致
         ctx.save();
         this.roundRect(ctx, centerX - panelW / 2, centerY - panelH / 2, panelW, panelH, 16);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
         ctx.lineWidth = 1;
