@@ -243,16 +243,47 @@ export default class GameScene {
         const btnHeight = 30;
         const gap = 3;
 
-        this.gameOverButtons = [
-            {
-                x: centerX - btnWidth / 2, y: centerY, w: btnWidth, h: btnHeight,
-                colors: ['#8B5CF6', '#6366F1'], text: '再试一次', icon: '↻', action: 'restart'
-            },
-            {
-                x: centerX - btnWidth / 2, y: centerY + btnHeight + gap, w: btnWidth, h: btnHeight,
-                colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
-            }
-        ];
+        // 根据是否关卡完成显示不同按钮
+        const maxLevelId = 9; // 最大关卡数
+        const isLastLevel = this.levelId >= maxLevelId;
+
+        if (this.isLevelComplete && !this.isEndless && !isLastLevel) {
+            // 关卡完成（非最后一关） - 只显示下一关和返回菜单
+            this.gameOverButtons = [
+                {
+                    x: centerX - btnWidth / 2, y: centerY, w: btnWidth, h: btnHeight,
+                    colors: ['#10B981', '#059669'], text: '下一关', icon: '▶', action: 'nextLevel'
+                },
+                {
+                    x: centerX - btnWidth / 2, y: centerY + btnHeight + gap, w: btnWidth, h: btnHeight,
+                    colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
+                }
+            ];
+        } else if (this.isLevelComplete && !this.isEndless && isLastLevel) {
+            // 最后一关完成 - 只显示再玩一次和返回菜单
+            this.gameOverButtons = [
+                {
+                    x: centerX - btnWidth / 2, y: centerY, w: btnWidth, h: btnHeight,
+                    colors: ['#8B5CF6', '#6366F1'], text: '再玩一次', icon: '↻', action: 'restart'
+                },
+                {
+                    x: centerX - btnWidth / 2, y: centerY + btnHeight + gap, w: btnWidth, h: btnHeight,
+                    colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
+                }
+            ];
+        } else {
+            // 游戏结束 - 显示再试一次
+            this.gameOverButtons = [
+                {
+                    x: centerX - btnWidth / 2, y: centerY, w: btnWidth, h: btnHeight,
+                    colors: ['#8B5CF6', '#6366F1'], text: '再试一次', icon: '↻', action: 'restart'
+                },
+                {
+                    x: centerX - btnWidth / 2, y: centerY + btnHeight + gap, w: btnWidth, h: btnHeight,
+                    colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
+                }
+            ];
+        }
     }
 
     togglePause() {
@@ -948,7 +979,13 @@ export default class GameScene {
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 18px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(this.isLevelComplete ? '关卡完成！' : '游戏结束', centerX, iconY + 32);
+        const maxLevelId = 9;
+        const isLastLevel = this.levelId >= maxLevelId;
+        let title = '游戏结束';
+        if (this.isLevelComplete) {
+            title = isLastLevel ? '🏆 恭喜通关！' : '关卡完成！';
+        }
+        ctx.fillText(title, centerX, iconY + 32);
 
         // 原因
         ctx.font = '10px sans-serif';
@@ -1091,6 +1128,7 @@ export default class GameScene {
                     if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
                         if (btn.action === 'restart') this.restartGame();
                         else if (btn.action === 'quit') this.quitToMenu();
+                        else if (btn.action === 'nextLevel') this.nextLevel();
                         return;
                     }
                 }
