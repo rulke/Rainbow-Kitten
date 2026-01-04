@@ -58,6 +58,7 @@ export default class GameScene {
         this.isGameOver = false;
         this.isLevelComplete = false;
         this.gameOverReason = '';
+        this.showSettings = false; // 游戏内设置弹窗
 
         // UI按钮
         this.createButtons();
@@ -225,11 +226,11 @@ export default class GameScene {
             },
             {
                 x: centerX - btnWidth / 2, y: startY + 2 * (btnHeight + gap), w: btnWidth, h: btnHeight,
-                colors: ['#0EA5E9', '#0284C7'], text: '设置', icon: '⚙', action: 'settings'
+                colors: ['#0EA5E9', '#0284C7'], text: '音效设置', icon: '⚙', action: 'settings'
             },
             {
                 x: centerX - btnWidth / 2, y: startY + 3 * (btnHeight + gap), w: btnWidth, h: btnHeight,
-                colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
+                colors: ['#EC4899', '#DB2777'], text: '返回菜单', icon: '🏠', action: 'quit'
             }
         ];
     }
@@ -436,6 +437,11 @@ export default class GameScene {
         // 绘制游戏结束界面
         if (this.isGameOver) {
             this.renderGameOverScreen(ctx);
+        }
+
+        // 绘制设置弹窗（覆盖在暂停菜单之上）
+        if (this.showSettings) {
+            this.renderSettingsPanel(ctx);
         }
     }
 
@@ -763,6 +769,137 @@ export default class GameScene {
         });
     }
 
+    renderSettingsPanel(ctx) {
+        // 半透明遮罩 - 与暂停菜单一致
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
+        // 基于游戏区域居中
+        const centerX = this.gameX + this.gameWidth / 2;
+        const centerY = this.gameY + this.gameHeight / 2;
+        const panelW = 210;
+        const panelH = 230;
+
+        // 玻璃面板 - 与暂停菜单一致
+        ctx.save();
+        this.roundRect(ctx, centerX - panelW / 2, centerY - panelH / 2, panelW, panelH, 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+
+        // 设置图标 - 蓝色渐变圆圈
+        const iconY = centerY - panelH / 2 + 35;
+        ctx.save();
+        const iconGrad = ctx.createLinearGradient(centerX - 20, iconY - 20, centerX + 20, iconY + 20);
+        iconGrad.addColorStop(0, '#3B82F6');
+        iconGrad.addColorStop(1, '#6366F1');
+        ctx.fillStyle = iconGrad;
+        ctx.beginPath();
+        ctx.arc(centerX, iconY, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚙', centerX, iconY);
+        ctx.restore();
+
+        // 标题
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('音效设置', centerX, iconY + 35);
+
+        const audioManager = this.main.audioManager;
+        const itemStartY = centerY - 15;
+        const labelX = centerX - panelW / 2 + 20;
+        const switchX = centerX + panelW / 2 - 60;
+
+        // 音乐开关
+        ctx.font = '13px sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.fillText('🎵 背景音乐', labelX, itemStartY);
+        this.drawSwitch(ctx, switchX, itemStartY - 8, audioManager.musicEnabled);
+        this.settingsMusicBtn = { x: switchX, y: itemStartY - 8, w: 44, h: 22 };
+
+        // 音效开关
+        ctx.fillText('🔊 游戏音效', labelX, itemStartY + 32);
+        this.drawSwitch(ctx, switchX, itemStartY + 24, audioManager.soundEnabled);
+        this.settingsSoundBtn = { x: switchX, y: itemStartY + 24, w: 44, h: 22 };
+
+        // 音量滑动条
+        const sliderY = itemStartY + 62;
+        ctx.fillText('🔈 音量', labelX, sliderY);
+        const sliderX = labelX + 55;
+        const sliderW = panelW - 90;
+        this.drawSlider(ctx, sliderX, sliderY - 6, sliderW, audioManager.volume);
+        this.settingsVolumeSlider = { x: sliderX, y: sliderY - 6, w: sliderW, h: 12 };
+
+        // 返回按钮 - 与暂停菜单按钮样式一致
+        const btnY = centerY + panelH / 2 - 42;
+        const btnW = 120;
+        const btnH = 32;
+        this.drawGradientButton(ctx, centerX - btnW / 2, btnY, btnW, btnH, ['#6366F1', '#8B5CF6'], '返回', '←');
+        this.settingsBackBtn = { x: centerX - btnW / 2, y: btnY, w: btnW, h: btnH };
+    }
+
+    drawSwitch(ctx, x, y, isOn) {
+        const w = 44;
+        const h = 22;
+        const r = h / 2;
+
+        ctx.save();
+        this.roundRect(ctx, x, y, w, h, r);
+        ctx.fillStyle = isOn ? '#3B82F6' : 'rgba(255, 255, 255, 0.2)';
+        ctx.fill();
+
+        const knobX = isOn ? x + w - r - 2 : x + r + 2;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(knobX, y + r, r - 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    drawSlider(ctx, x, y, w, value) {
+        const h = 12;
+        const r = h / 2;
+
+        // 背景轨道
+        ctx.save();
+        this.roundRect(ctx, x, y, w, h, r);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.fill();
+
+        // 填充部分
+        const fillW = w * value;
+        if (fillW > 0) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + Math.max(fillW - r, r), y);
+            ctx.quadraticCurveTo(x + fillW, y, x + fillW, y + r);
+            ctx.quadraticCurveTo(x + fillW, y + h, x + Math.max(fillW - r, r), y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fillStyle = '#3B82F6';
+            ctx.fill();
+        }
+
+        // 滑块
+        const knobX = x + w * value;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(knobX, y + r, r + 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
     renderGameOverScreen(ctx) {
         // 半透明遮罩 - 与原CSS一致
         ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
@@ -899,13 +1036,50 @@ export default class GameScene {
                 }
             }
 
+            // 设置面板触摸处理
+            if (this.showSettings) {
+                // 音乐开关
+                if (this.settingsMusicBtn &&
+                    x >= this.settingsMusicBtn.x && x <= this.settingsMusicBtn.x + this.settingsMusicBtn.w &&
+                    y >= this.settingsMusicBtn.y && y <= this.settingsMusicBtn.y + this.settingsMusicBtn.h) {
+                    this.main.audioManager.toggleMusic(!this.main.audioManager.musicEnabled);
+                    return;
+                }
+                // 音效开关
+                if (this.settingsSoundBtn &&
+                    x >= this.settingsSoundBtn.x && x <= this.settingsSoundBtn.x + this.settingsSoundBtn.w &&
+                    y >= this.settingsSoundBtn.y && y <= this.settingsSoundBtn.y + this.settingsSoundBtn.h) {
+                    this.main.audioManager.toggleSound(!this.main.audioManager.soundEnabled);
+                    return;
+                }
+                // 音量滑动条
+                if (this.settingsVolumeSlider &&
+                    x >= this.settingsVolumeSlider.x - 10 && x <= this.settingsVolumeSlider.x + this.settingsVolumeSlider.w + 10 &&
+                    y >= this.settingsVolumeSlider.y - 10 && y <= this.settingsVolumeSlider.y + this.settingsVolumeSlider.h + 10) {
+                    this.isDraggingVolume = true;
+                    const newVolume = Math.max(0, Math.min(1, (x - this.settingsVolumeSlider.x) / this.settingsVolumeSlider.w));
+                    this.main.audioManager.setVolume(newVolume);
+                    return;
+                }
+                // 返回按钮
+                if (this.settingsBackBtn &&
+                    x >= this.settingsBackBtn.x && x <= this.settingsBackBtn.x + this.settingsBackBtn.w &&
+                    y >= this.settingsBackBtn.y && y <= this.settingsBackBtn.y + this.settingsBackBtn.h) {
+                    this.showSettings = false;
+                    return;
+                }
+                return; // 阻止其他操作
+            }
+
             if (this.isPaused) {
                 for (const btn of this.pauseMenuButtons) {
                     if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
                         if (btn.action === 'resume') this.resumeGame();
                         else if (btn.action === 'restart') this.restartGame();
                         else if (btn.action === 'quit') this.quitToMenu();
-                        else if (btn.action === 'settings') this.main.sceneManager.switchTo('settings');
+                        else if (btn.action === 'settings') {
+                            this.showSettings = true;
+                        }
                         return;
                     }
                 }
@@ -950,6 +1124,15 @@ export default class GameScene {
     }
 
     onTouchMove(e) {
+        // 音量滑动条拖动处理
+        if (this.isDraggingVolume && this.settingsVolumeSlider) {
+            const touch = e.changedTouches[0];
+            const x = touch.clientX;
+            const newVolume = Math.max(0, Math.min(1, (x - this.settingsVolumeSlider.x) / this.settingsVolumeSlider.w));
+            this.main.audioManager.setVolume(newVolume);
+            return;
+        }
+
         if (this.isPaused || this.isGameOver) return;
 
         // 遍历所有变化的触摸点
@@ -986,6 +1169,9 @@ export default class GameScene {
     }
 
     onTouchEnd(e) {
+        // 重置音量拖动状态
+        this.isDraggingVolume = false;
+
         // 遍历所有结束的触摸点
         for (const touch of e.changedTouches) {
             const touchId = touch.identifier;

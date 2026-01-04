@@ -12,6 +12,10 @@ export default class SettingsScene {
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
 
+        // 保存来源场景（用于返回）
+        this.fromScene = params.from || 'menu';
+        this.gameParams = params.gameParams || null;
+
         // 计算布局
         this.calculateLayout();
 
@@ -254,7 +258,14 @@ export default class SettingsScene {
         // 返回按钮
         const btn = this.backBtn;
         if (x >= btn.x && x <= btn.x + btn.w && y >= btn.y && y <= btn.y + btn.h) {
-            this.main.sceneManager.switchTo('menu');
+            // 根据来源场景返回
+            if (this.fromScene === 'game') {
+                // 返回游戏场景的暂停菜单
+                this.main.sceneManager.switchTo('game', this.gameParams);
+            } else {
+                // 返回主菜单
+                this.main.sceneManager.switchTo('menu');
+            }
             return;
         }
 
