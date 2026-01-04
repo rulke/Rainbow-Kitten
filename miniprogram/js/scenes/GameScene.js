@@ -101,29 +101,11 @@ export default class GameScene {
     }
 
     initTrailCanvas() {
-        try {
-            this.trailCanvas = wx.createOffscreenCanvas({
-                type: '2d',
-                width: Math.ceil(this.gameWidth * 2),
-                height: Math.ceil(this.gameHeight * 2)
-            });
-            this.trailCtx = this.trailCanvas.getContext('2d');
-            this.trailCtx.scale(2, 2);
-
-            // 彻底清除画布为透明（修复首次进入白色背景问题）
-            this.trailCtx.save();
-            this.trailCtx.setTransform(1, 0, 0, 1, 0, 0);
-            this.trailCtx.clearRect(0, 0, this.trailCanvas.width, this.trailCanvas.height);
-            this.trailCtx.restore();
-
-            this.trailCanvasReady = true;
-        } catch (e) {
-            console.warn('离屏Canvas创建失败');
-            this.trailCanvas = null;
-            this.trailCtx = null;
-            this.trailCanvasReady = false;
-        }
+        // 不再使用离屏画布，改为直接渲染
+        // 初始化标志表示痕迹系统已就绪
+        this.trailCanvasReady = true;
     }
+
 
     // ============ 辅助绘制方法 ============
 
@@ -389,41 +371,13 @@ export default class GameScene {
                     return;
                 }
             }
-
-            if (result.newTrail && this.trailCtx) {
-                this.drawNewTrail(result.newTrail);
-            }
+            // 痕迹现在由renderTrails直接从trailGrid渲染，无需增量绘制
         }
     }
 
-    drawNewTrail(trail) {
-        if (!this.trailCtx) return;
-        const ctx = this.trailCtx;
-
-        const rainbowColors = [
-            'rgba(255, 0, 0, 0.25)',
-            'rgba(255, 127, 0, 0.25)',
-            'rgba(255, 255, 0, 0.25)',
-            'rgba(0, 255, 0, 0.25)',
-            'rgba(0, 255, 255, 0.25)',
-            'rgba(0, 127, 255, 0.25)',
-            'rgba(0, 0, 255, 0.25)',
-            'rgba(139, 0, 255, 0.25)',
-            'rgba(255, 0, 255, 0.25)',
-            'rgba(255, 0, 127, 0.25)'
-        ];
-
-        const colorIndex = Math.floor(trail.counter / 3) % rainbowColors.length;
-        ctx.fillStyle = rainbowColors[colorIndex];
-        ctx.fillRect(
-            trail.x * this.cellWidth,
-            trail.y * this.cellHeight,
-            this.cellWidth - 1,
-            this.cellHeight - 1
-        );
-    }
-
     // ============ 主渲染方法 ============
+
+
 
     render(ctx) {
         // 重置Canvas状态（修复首次进入白色覆盖层问题）
@@ -616,21 +570,46 @@ export default class GameScene {
         }
         ctx.restore();
 
-        // 绘制痕迹 - 只在画布准备好后绘制
-        if (this.trailCanvasReady && this.trailCanvas && this.trailCtx) {
-            try {
-                ctx.drawImage(this.trailCanvas, 0, 0, this.trailCanvas.width, this.trailCanvas.height,
-                    this.gameX, this.gameY, this.gameWidth, this.gameHeight);
-            } catch (e) {
-                // 忽略绘制错误
-            }
-        }
+        // 直接渲染痕迹（从trailGrid读取）
+        this.renderTrails(ctx);
 
         // 绘制食物
         this.renderFoods(ctx);
 
         // 绘制蛇
         this.renderSnake(ctx);
+    }
+
+    renderTrails(ctx) {
+        const gs = this.gameState;
+        if (!gs || !gs.trailGrid) return;
+
+        const rainbowColors = [
+            'rgba(255, 0, 0, 0.2)',
+            'rgba(255, 127, 0, 0.2)',
+            'rgba(255, 255, 0, 0.2)',
+            'rgba(74, 218, 74, 0.2)',
+            'rgba(0, 255, 255, 0.2)',
+            'rgba(0, 127, 255, 0.2)',
+            'rgba(0, 0, 255, 0.2)',
+            'rgba(139, 0, 255, 0.2)',
+            'rgba(255, 0, 255, 0.2)',
+            'rgba(255, 0, 127, 0.2)'
+        ];
+
+        ctx.save();
+        for (const key in gs.trailGrid) {
+            const trail = gs.trailGrid[key];
+            const colorIndex = Math.floor(trail.counter / 3) % rainbowColors.length;
+            ctx.fillStyle = rainbowColors[colorIndex];
+            ctx.fillRect(
+                this.gameX + trail.x * this.cellWidth,
+                this.gameY + trail.y * this.cellHeight,
+                this.cellWidth,
+                this.cellHeight
+            );
+        }
+        ctx.restore();
     }
 
     renderFoods(ctx) {
