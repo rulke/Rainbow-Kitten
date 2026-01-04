@@ -218,6 +218,7 @@ export default class MenuScene {
         // 彩虹标题 "彩色贪吃蛇"
         const title = '彩色贪吃蛇';
         const colors = ['#FF6B6B', '#FFE66D', '#4ECDC4', '#45B7D1', '#96E6A1'];
+        const time = Date.now();
 
         ctx.font = 'bold 32px sans-serif';
         ctx.textAlign = 'center';
@@ -229,11 +230,27 @@ export default class MenuScene {
             totalWidth += ctx.measureText(char).width;
         }
 
-        // 绘制每个字符
+        // 绘制每个字符（带波浪动画）
         let x = centerX - totalWidth / 2;
         for (let i = 0; i < title.length; i++) {
+            ctx.save();
+
+            // 波浪浮动效果
+            const waveOffset = Math.sin((time / 300) + i * 0.5) * 3;
+            // 缩放效果
+            const scale = 1 + Math.sin((time / 400) + i * 0.3) * 0.05;
+
+            const charX = x + ctx.measureText(title[i]).width / 2;
+            const charY = titleY + waveOffset;
+
+            ctx.translate(charX, charY);
+            ctx.scale(scale, scale);
+            ctx.translate(-charX, -charY);
+
             ctx.fillStyle = colors[i % colors.length];
-            ctx.fillText(title[i], x + ctx.measureText(title[i]).width / 2, titleY);
+            ctx.fillText(title[i], charX, charY);
+
+            ctx.restore();
             x += ctx.measureText(title[i]).width;
         }
 
