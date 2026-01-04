@@ -17,6 +17,7 @@ export default class GameState {
         this.isPaused = false;
         this.score = 0;
         this.totalFoodEaten = 0;
+        this.cyclesCompleted = 0; // 完成的颜色循环次数
         this.gameSpeed = 150;
         this.baseGameSpeed = 150;
         this.isSpeedBoost = false;
@@ -365,6 +366,7 @@ export default class GameState {
         // 检查循环完成
         if (this.currentColorIndex === 0) {
             this.score += 50; // 循环奖励
+            this.cyclesCompleted++; // 增加循环计数
         }
 
         // 无尽模式特殊处理
@@ -499,7 +501,7 @@ export default class GameState {
             level: this.gameMode === 'endless' ? '无尽' : this.currentLevel,
             snakeLength: this.snake.length,
             foodEaten: this.totalFoodEaten,
-            cycles: Math.floor(this.score / 50)
+            cycles: this.cyclesCompleted
         };
     }
 }
