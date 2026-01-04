@@ -234,11 +234,11 @@ export default class GameScene {
             this.gameOverButtons = [
                 {
                     x: centerX - btnWidth / 2, y: centerY, w: btnWidth, h: btnHeight,
-                    colors: ['#10B981', '#059669'], text: '下一关', icon: '▶', action: 'nextLevel'
+                    colors: ['#10B981', '#059669'], text: '下一关卡', icon: '▶', action: 'nextLevel'
                 },
                 {
                     x: centerX - btnWidth / 2, y: centerY + btnHeight + gap, w: btnWidth, h: btnHeight,
-                    colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
+                    colors: ['#EC4899', '#DB2777'], text: '返回菜单', icon: '🏠', action: 'quit'
                 }
             ];
         } else if (this.isLevelComplete && !this.isEndless && isLastLevel) {
@@ -250,7 +250,7 @@ export default class GameScene {
                 },
                 {
                     x: centerX - btnWidth / 2, y: centerY + btnHeight + gap, w: btnWidth, h: btnHeight,
-                    colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
+                    colors: ['#EC4899', '#DB2777'], text: '返回菜单', icon: '🏠', action: 'quit'
                 }
             ];
         } else {
@@ -262,7 +262,7 @@ export default class GameScene {
                 },
                 {
                     x: centerX - btnWidth / 2, y: centerY + btnHeight + gap, w: btnWidth, h: btnHeight,
-                    colors: ['#EC4899', '#DB2777'], text: '返回主菜单', icon: '🏠', action: 'quit'
+                    colors: ['#EC4899', '#DB2777'], text: '返回菜单', icon: '🏠', action: 'quit'
                 }
             ];
         }
