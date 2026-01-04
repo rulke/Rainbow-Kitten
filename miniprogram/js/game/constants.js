@@ -3,17 +3,17 @@
  * 从原小程序代码迁移
  */
 
-// 颜色配置
+// 颜色配置 - 使用更标准鲜明的颜色
 export const colorMap = {
-    'red': { hex: '#FF6B6B', name: '红' },
-    'orange': { hex: '#FF9F43', name: '橙' },
-    'yellow': { hex: '#FECA57', name: '黄' },
-    'green': { hex: '#5CD85C', name: '绿' },
-    'blue': { hex: '#54A0FF', name: '蓝' },
-    'purple': { hex: '#A55EEA', name: '紫' },
-    'cyan': { hex: '#00CEC9', name: '青' },
-    'pink': { hex: '#FD79A8', name: '粉' },
-    'brown': { hex: '#8B4513', name: '棕' }
+    'red': { hex: '#ff0803ff', name: '红' },       // 标准红色
+    'orange': { hex: '#ff9900ff', name: '橙' },    // 标准橙色
+    'yellow': { hex: '#FFEB3B', name: '黄' },    // 标准黄色
+    'green': { hex: '#20bb25ff', name: '绿' },     // 标准绿色
+    'blue': { hex: '#0984e9ff', name: '蓝' },      // 标准蓝色
+    'purple': { hex: '#e700fcff', name: '紫' },    // 标准紫色
+    'cyan': { hex: '#00BCD4', name: '青' },      // 标准青色
+    'pink': { hex: '#ff6b9cff', name: '粉' },      // 标准粉色
+    'brown': { hex: '#d6592bce', name: '棕' }      // 标准棕色
 };
 
 // 关卡配置 (9关卡)
