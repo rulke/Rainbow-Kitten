@@ -482,9 +482,10 @@ export default class GameScene {
         const hudY = 10;
         const hudHeight = 34;
 
-        // HUD左侧部分 - 顺序
+        // HUD左侧部分 - 顺序 (加宽以容纳9个颜色球)
         const hudLeftX = this.gameX;
-        const hudLeftW = 150;
+        const colorCount = gs.colorOrder.length;
+        const hudLeftW = 55 + colorCount * 18; // 动态宽度
         this.drawGlassPanel(ctx, hudLeftX, hudY, hudLeftW, hudHeight, hudHeight / 2);
 
         ctx.save();
@@ -505,9 +506,9 @@ export default class GameScene {
             orderX += 18;
         });
 
-        // HUD中间部分 - 关卡/分数
-        const hudCenterX = this.gameX + this.gameWidth / 2 - 70;
-        const hudCenterW = 140;
+        // HUD中间部分 - 关卡/分数 (分数向左移动)
+        const hudCenterX = this.gameX + this.gameWidth / 2 - 80;
+        const hudCenterW = 150;
         this.drawGlassPanel(ctx, hudCenterX, hudY, hudCenterW, hudHeight, hudHeight / 2);
 
         const levelText = this.isEndless ? '∞' : this.levelId;
@@ -515,7 +516,7 @@ export default class GameScene {
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'center';
         ctx.fillText(`🏆 ${levelText}`, hudCenterX + 35, hudY + hudHeight / 2);
-        ctx.fillText(`⭐ ${gs.score}`, hudCenterX + 105, hudY + hudHeight / 2);
+        ctx.fillText(`⭐ ${gs.score}`, hudCenterX + 90, hudY + hudHeight / 2);
 
         // HUD右侧部分 - 目标 (向左移动)
         const hudRightX = this.gameX + this.gameWidth - 180;
