@@ -417,7 +417,16 @@ export default class GameState {
         const minSpeed = 90; // 最快速度
         const initialSpeed = 150; // 无尽模式初始速度
 
-        this.baseGameSpeed = Math.max(minSpeed, initialSpeed - speedReduction);
+        const newBaseSpeed = Math.max(minSpeed, initialSpeed - speedReduction);
+
+        // 检测速度是否提升
+        if (newBaseSpeed < this.baseGameSpeed) {
+            this.speedLevelUp = true; // 标记速度提升事件
+            this.speedLevelUpTime = Date.now(); // 记录提升时间
+        }
+
+        this.baseGameSpeed = newBaseSpeed;
+        this.currentSpeedLevel = speedIncrements; // 当前速度等级
 
         // 根据当前加速状态重新计算gameSpeed
         if (this.isSpeedBoost) {

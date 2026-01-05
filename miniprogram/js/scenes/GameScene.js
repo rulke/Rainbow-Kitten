@@ -550,6 +550,26 @@ export default class GameScene {
         // 游戏区域玻璃面板
         this.drawGlassPanel(ctx, this.gameX, this.gameY, this.gameWidth, this.gameHeight, 12);
 
+        // 速度提升发光效果（无尽模式）
+        if (this.isEndless && this.gameState.speedLevelUp) {
+            const elapsed = Date.now() - (this.gameState.speedLevelUpTime || 0);
+            const duration = 1000; // 发光持续1秒
+
+            if (elapsed < duration) {
+                const alpha = 0.6 * (1 - elapsed / duration); // 渐隐效果
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 200, 0, ${alpha})`;
+                ctx.lineWidth = 4;
+                ctx.shadowColor = '#FFD700';
+                ctx.shadowBlur = 20;
+                this.roundRect(ctx, this.gameX - 2, this.gameY - 2, this.gameWidth + 4, this.gameHeight + 4, 14);
+                ctx.stroke();
+                ctx.restore();
+            } else {
+                this.gameState.speedLevelUp = false; // 发光结束
+            }
+        }
+
         // 网格线
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
