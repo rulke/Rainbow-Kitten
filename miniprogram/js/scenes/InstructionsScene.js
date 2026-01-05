@@ -311,7 +311,7 @@ export default class InstructionsScene {
 
     renderEndlessSection(ctx, x, y, w) {
         const padding = 10;
-        const contentH = 70;
+        const contentH = 109;
         this.drawSectionPanel(ctx, x, y, w, contentH);
 
         ctx.font = 'bold 13px sans-serif';
@@ -322,8 +322,10 @@ export default class InstructionsScene {
 
         ctx.font = '10px sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.fillText('无尽模式是一个没有关卡限制的持续挑战模式，', x + padding, y + padding + 22);
-        ctx.fillText('考验你的反应速度和策略规划能力。', x + padding, y + padding + 36);
+        ctx.fillText('无尽模式是一个持续挑战模式，考验你的反应速度和策略规划能力。', x + padding, y + padding + 22);
+        ctx.fillText('无尽模式下，蛇的速度会随着游戏得分的增加而逐渐加快。', x + padding, y + padding + 42);
+        ctx.fillText('食物小球的数量也会随着游戏得分的增加而逐渐增加。', x + padding, y + padding + 62);
+        ctx.fillText('蛇的长度和痕迹也会随着吃的食物小球数量的增加而逐渐变长。', x + padding, y + padding + 82);
 
         return y + contentH;
     }

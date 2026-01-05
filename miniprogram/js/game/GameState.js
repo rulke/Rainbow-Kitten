@@ -405,6 +405,26 @@ export default class GameState {
 
         // 检查解锁新颜色
         this.checkUnlockNewColor();
+
+        // 无尽模式速度递增：每500分加速5ms，最快90ms
+        this.updateEndlessSpeed();
+    }
+
+    // 更新无尽模式速度
+    updateEndlessSpeed() {
+        const speedIncrements = Math.floor(this.score / 300); // 每300分一次加速
+        const speedReduction = speedIncrements * 5; // 每次减少5ms
+        const minSpeed = 90; // 最快速度
+        const initialSpeed = 150; // 无尽模式初始速度
+
+        this.baseGameSpeed = Math.max(minSpeed, initialSpeed - speedReduction);
+
+        // 根据当前加速状态重新计算gameSpeed
+        if (this.isSpeedBoost) {
+            this.gameSpeed = Math.floor(this.baseGameSpeed * SPEED_BOOST_MULTIPLIER);
+        } else {
+            this.gameSpeed = this.baseGameSpeed;
+        }
     }
 
     // 添加新球
