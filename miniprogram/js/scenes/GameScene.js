@@ -560,7 +560,7 @@ export default class GameScene {
                 ctx.save();
                 ctx.strokeStyle = `rgba(255, 200, 0, ${alpha})`;
                 ctx.lineWidth = 4;
-                ctx.shadowColor = '#FFD700';
+                ctx.shadowColor = '#fbff00ff';
                 ctx.shadowBlur = 20;
                 this.roundRect(ctx, this.gameX - 2, this.gameY - 2, this.gameWidth + 4, this.gameHeight + 4, 14);
                 ctx.stroke();
@@ -667,18 +667,21 @@ export default class GameScene {
 
     renderSnake(ctx) {
         const gs = this.gameState;
+        const isBoost = gs.isSpeedBoost;
 
         gs.snake.forEach((segment, index) => {
             const x = this.gameX + segment.x * this.cellWidth;
             const y = this.gameY + segment.y * this.cellHeight;
             const color = colorMap[segment.color]?.hex || '#FF0000';
 
+            ctx.save();
+
             ctx.fillStyle = color;
             ctx.fillRect(x + 1, y + 1, this.cellWidth - 2, this.cellHeight - 2);
 
-            // 头部高光
+            // 头部高光（加速时更亮）
             if (index === 0) {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.fillStyle = isBoost ? 'rgba(255, 255, 255, 0.6)' : 'rgba(255, 255, 255, 0.35)';
                 ctx.fillRect(
                     x + this.cellWidth * 0.25,
                     y + this.cellHeight * 0.25,
@@ -686,7 +689,71 @@ export default class GameScene {
                     this.cellHeight * 0.5
                 );
             }
+
+            ctx.restore();
         });
+
+        // 加速时绘制速度线条效果
+        if (isBoost && gs.snake.length > 0) {
+            this.renderSpeedLines(ctx);
+        }
+    }
+
+    // 专业穿风速度线效果
+    renderSpeedLines(ctx) {
+        const gs = this.gameState;
+        if (gs.snake.length === 0) return;
+
+        // 使用蛇尾位置
+        const tail = gs.snake[gs.snake.length - 1];
+        const centerX = this.gameX + tail.x * this.cellWidth + this.cellWidth / 2;
+        const centerY = this.gameY + tail.y * this.cellHeight + this.cellHeight / 2;
+        const dir = gs.direction;
+        const time = Date.now();
+
+        ctx.save();
+
+        // 左右各一条风线
+        for (let i = 0; i < 2; i++) {
+            const side = i === 0 ? 1 : -1; // 左右两侧
+            const phase = (time / 15) % 100;
+            const alpha = 0.6 * (1 - phase / 100);
+            const length = 15 + phase * 0.4;
+
+            let startX, startY, endX, endY;
+            // 使用格子的一半大小，使风线从尾巴边缘开始
+            const sideOffset = side * (this.cellWidth / 2 - 2);
+
+            if (dir.x !== 0) {
+                // 水平移动：风线从尾巴边缘向后延伸
+                startX = centerX - dir.x * (this.cellWidth / 2);
+                startY = centerY + sideOffset;
+                endX = startX - dir.x * length;
+                endY = startY;
+            } else {
+                // 垂直移动：风线从尾巴边缘向后延伸
+                startX = centerX + sideOffset;
+                startY = centerY - dir.y * (this.cellHeight / 2);
+                endX = startX;
+                endY = startY - dir.y * length;
+            }
+
+            // 渐变风线
+            const gradient = ctx.createLinearGradient(startX, startY, endX, endY);
+            gradient.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+            gradient.addColorStop(1, `rgba(255, 255, 255, 0)`);
+
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 1.5;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+        }
+
+        ctx.restore();
     }
 
     renderJoystick(ctx) {
@@ -1185,6 +1252,8 @@ export default class GameScene {
                 const dy = y - this.joystick.centerY;
                 const distance = Math.sqrt(dx * dx + dy * dy);
                 const maxRadius = 40;
+                const deadZone = 10; // 死区稍大，避免误触
+                const directionLockThreshold = 0.6; // 方向锁定阈值（需要明显偏向一个方向）
 
                 if (distance > maxRadius) {
                     const ratio = maxRadius / distance;
@@ -1195,11 +1264,26 @@ export default class GameScene {
                     this.joystick.knobY = dy;
                 }
 
-                if (distance > 10) {
-                    if (Math.abs(dx) > Math.abs(dy)) {
-                        this.gameState.setDirection({ x: dx > 0 ? 1 : -1, y: 0 });
-                    } else {
-                        this.gameState.setDirection({ x: 0, y: dy > 0 ? 1 : -1 });
+                // 只有超过死区才更新方向
+                if (distance > deadZone) {
+                    const absDx = Math.abs(dx);
+                    const absDy = Math.abs(dy);
+                    const ratio = Math.max(absDx, absDy) / (absDx + absDy);
+
+                    // 方向锁定：只有明显偏向一个方向时才切换
+                    if (ratio > directionLockThreshold) {
+                        let newDirection;
+                        if (absDx > absDy) {
+                            newDirection = { x: dx > 0 ? 1 : -1, y: 0 };
+                        } else {
+                            newDirection = { x: 0, y: dy > 0 ? 1 : -1 };
+                        }
+
+                        // 防止快速切换：只有方向真正改变时才更新
+                        const currentDir = this.gameState.direction;
+                        if (newDirection.x !== currentDir.x || newDirection.y !== currentDir.y) {
+                            this.gameState.setDirection(newDirection);
+                        }
                     }
                 }
             }
