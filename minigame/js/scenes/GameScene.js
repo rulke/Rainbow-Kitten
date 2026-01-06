@@ -1253,7 +1253,7 @@ export default class GameScene {
                 const distance = Math.sqrt(dx * dx + dy * dy);
                 const maxRadius = 40;
                 const deadZone = 10; // 死区稍大，避免误触
-                const directionLockThreshold = 0.6; // 方向锁定阈值（需要明显偏向一个方向）
+                const directionLockThreshold = 0.5; // 方向锁定阈值（需要明显偏向一个方向）
 
                 if (distance > maxRadius) {
                     const ratio = maxRadius / distance;
