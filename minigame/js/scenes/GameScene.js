@@ -341,10 +341,31 @@ export default class GameScene {
         this.gameState.isGameOver = true;
         this.gameState.isLevelComplete = true;
 
+        // 保存解锁进度（关卡模式）
+        if (!this.isEndless) {
+            this.saveProgress();
+        }
+
         this.main.audioManager.stopBgm();
         this.main.audioManager.playSound('levelcomplete');
 
         this.createGameOverButtons();
+    }
+
+    // 保存游戏进度（解锁下一关）
+    saveProgress() {
+        const nextLevel = this.levelId + 1;
+        try {
+            const current = wx.getStorageSync('gameProgress') || {};
+            if (nextLevel > (current.unlockedLevel || 1)) {
+                wx.setStorageSync('gameProgress', {
+                    ...current,
+                    unlockedLevel: nextLevel
+                });
+            }
+        } catch (e) {
+            console.log('Save progress failed:', e);
+        }
     }
 
     update() {

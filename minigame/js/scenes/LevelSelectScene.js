@@ -29,9 +29,9 @@ export default class LevelSelectScene {
     getUnlockedLevel() {
         try {
             const data = wx.getStorageSync('gameProgress');
-            return data?.unlockedLevel || 99; // 默认全部解锁
+            return data?.unlockedLevel || 1; // 默认只解锁第1关
         } catch (e) {
-            return 99;
+            return 1;
         }
     }
 
@@ -214,20 +214,40 @@ export default class LevelSelectScene {
     renderLevelCard(ctx, x, y, w, h, level, levelNum, isUnlocked) {
         ctx.save();
 
-        // 卡片背景
+        // 卡片背景 - 未解锁更暗
         this.roundRect(ctx, x, y, w, h, 12);
-        ctx.fillStyle = isUnlocked ? 'rgba(80, 60, 120, 0.45)' : 'rgba(50, 40, 70, 0.4)';
+        ctx.fillStyle = isUnlocked ? 'rgba(80, 60, 120, 0.45)' : 'rgba(40, 35, 60, 0.5)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.strokeStyle = isUnlocked ? 'rgba(255, 255, 255, 0.1)' : 'rgba(100, 100, 100, 0.2)';
         ctx.lineWidth = 1;
         ctx.stroke();
 
         if (!isUnlocked) {
-            ctx.font = 'bold 24px sans-serif';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            // 未解锁关卡显示
+            // 半透明遮罩层
+            ctx.fillStyle = 'rgba(20, 15, 30, 0.2)';
+            this.roundRect(ctx, x, y, w, h, 12);
+            ctx.fill();
+
+            // 锁图标脉冲动画
+            // const pulse = 1 + Math.sin(Date.now() / 500) * 0.1;
+            // ctx.font = `bold ${24 * pulse}px sans-serif`;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('🔒', x + w / 2, y + h / 2);
+            ctx.fillText('🔒', x + w / 2, y + h / 2 - 10);
+
+            // // 解锁提示文字
+            // ctx.font = '10px sans-serif';
+            // ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            // ctx.fillText('未解锁', x + w / 2, y + h / 2 + 18);
+
+            // // 关卡编号（右上角灰色）
+            // ctx.font = 'bold 12px sans-serif';
+            // ctx.fillStyle = 'rgba(150, 150, 150, 0.5)';
+            // ctx.textAlign = 'right';
+            // ctx.fillText(`${levelNum}`, x + w - 10, y + 18);
+
             ctx.restore();
             return;
         }
