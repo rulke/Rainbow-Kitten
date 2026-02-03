@@ -29,11 +29,39 @@ export default class Main {
         // 绑定触摸事件
         this.bindTouchEvents();
 
+        // 初始化分享功能
+        this.initShareMenu();
+
         // 启动主菜单
         this.sceneManager.switchTo('menu');
 
         // 启动游戏循环
         this.loop();
+    }
+
+    // 初始化分享菜单
+    initShareMenu() {
+        // 显示转发按钮
+        wx.showShareMenu({
+            withShareTicket: true,
+            menus: ['shareAppMessage', 'shareTimeline']
+        });
+
+        // 设置转发内容
+        wx.onShareAppMessage(() => {
+            return {
+                title: '彩色贪吃蛇 - 挑战你的颜色记忆力！',
+                imageUrl: 'assets/images/share.png' // 可选：分享图片路径
+            };
+        });
+
+        // 设置分享到朋友圈内容（可选）
+        wx.onShareTimeline && wx.onShareTimeline(() => {
+            return {
+                title: '彩色贪吃蛇 - 挑战你的颜色记忆力！',
+                imageUrl: 'assets/images/share.png'
+            };
+        });
     }
 
     bindTouchEvents() {
