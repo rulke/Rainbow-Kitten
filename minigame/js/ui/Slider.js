@@ -10,7 +10,8 @@ export default class Slider {
         this.height = options.height || 20;
         this.min = options.min || 0;
         this.max = options.max || 100;
-        this.value = options.value || 50;
+        // 修复: 使用 typeof 检查避免 value=0 被视为 falsy      
+        this.value = typeof options.value === 'number' ? options.value : 30;
         this.activeColor = options.activeColor || '#EC4899';
         this.trackColor = options.trackColor || '#374151';
         this.onChange = options.onChange || null;

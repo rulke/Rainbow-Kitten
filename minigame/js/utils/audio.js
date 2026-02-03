@@ -8,7 +8,7 @@ export default class AudioManager {
         this.sounds = {};
         this.musicEnabled = true;
         this.soundEnabled = true;
-        this.volume = 0.7;
+        this.volume = 0.3;  // 默认音量 30%
 
         this.init();
     }
@@ -42,7 +42,8 @@ export default class AudioManager {
             if (settings) {
                 this.musicEnabled = settings.musicEnabled !== false;
                 this.soundEnabled = settings.soundEnabled !== false;
-                this.volume = settings.volume || 0.7;
+                // 修复: 使用 typeof 检查避免 volume=0 被视为 falsy
+                this.volume = typeof settings.volume === 'number' ? settings.volume : 0.3;
             }
         } catch (e) {
             console.log('Load settings failed:', e);
