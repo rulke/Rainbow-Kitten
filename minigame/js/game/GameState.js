@@ -56,6 +56,12 @@ export default class GameState {
             activeColors: [],
             ballsEaten: 0
         };
+
+        // 闪烁机制（高级关卡）
+        this.blinkingCount = null;       // 闪烁数量限制
+        this.blinkingFoodIds = [];       // 当前可闪烁的食物ID列表
+        this.lastTargetColor = null;     // 上次目标颜色
+        this.foodIdCounter = 0;          // 食物ID计数器
     }
 
     // 初始化关卡
@@ -74,6 +80,9 @@ export default class GameState {
         this.gameSpeed = level.gameSpeed;
         this.colorOrder = [...level.colorOrder];
         this.currentColorIndex = 0;
+
+        // 闪烁机制配置
+        this.blinkingCount = level.blinkingCount || null;
 
         // 初始化蛇
         this.initSnake(level.initialSnakeLength);
@@ -200,6 +209,7 @@ export default class GameState {
         } while (this.isPositionOccupied(x, y) || (!isTargetColor && this.isNearSnakeHead(x, y, head)));
 
         return {
+            id: ++this.foodIdCounter,  // 唯一ID
             x,
             y,
             color,
@@ -333,7 +343,16 @@ export default class GameState {
                 const targetColor = this.colorOrder[this.currentColorIndex];
 
                 if (food.color === targetColor) {
-                    // 吃到正确颜色
+                    // 高级关卡：检查是否是闪烁的小球
+                    if (this.blinkingCount && !this.blinkingFoodIds.includes(food.id)) {
+                        // 吃到未闪烁的目标色小球，与错误颜色同样处理
+                        return {
+                            ate: false,
+                            collision: true,
+                            reason: `吃到了未闪烁的食物！应该吃${colorMap[targetColor].name}色闪烁的食物。`
+                        };
+                    }
+                    // 吃到正确颜色（且是闪烁的）
                     return this.eatCorrectFood(food, i);
                 } else {
                     // 吃到错误颜色
@@ -494,21 +513,37 @@ export default class GameState {
     updateFoods() {
         const currentTargetColor = this.colorOrder[this.currentColorIndex];
 
+        // 高级关卡：检测目标颜色变化，重新选择闪烁的小球
+        if (this.blinkingCount && currentTargetColor !== this.lastTargetColor) {
+            this.lastTargetColor = currentTargetColor;
+            this.selectBlinkingFoods(currentTargetColor);
+        }
+
         this.foods.forEach(food => {
             // 仅对目标颜色应用动画 (缩放 + 闪烁)
             if (food.color === currentTargetColor) {
-                // 缩放动画
-                if (food.growing) {
-                    food.scale += 0.035;
-                    if (food.scale >= 1.2) food.growing = false;
-                } else {
-                    food.scale -= 0.035;
-                    if (food.scale <= 0.8) food.growing = true;
-                }
+                // 高级关卡：只有被选中的小球才闪烁
+                const shouldBlink = !this.blinkingCount || this.blinkingFoodIds.includes(food.id);
 
-                // 透明度闪烁
-                food.blinking = true;
-                food.opacity = 0.7 + 0.3 * Math.sin(Date.now() / 90);
+                if (shouldBlink) {
+                    // 缩放动画
+                    if (food.growing) {
+                        food.scale += 0.05;
+                        if (food.scale >= 1.2) food.growing = false;
+                    } else {
+                        food.scale -= 0.05;
+                        if (food.scale <= 0.5) food.growing = true;
+                    }
+
+                    // 透明度闪烁
+                    food.blinking = true;
+                    food.opacity = 0.3 + 0.7 * Math.sin(Date.now() / 60);
+                } else {
+                    // 目标颜色但不闪烁（高级关卡的陷阱）
+                    food.scale = 1;
+                    food.blinking = false;
+                    food.opacity = 1;
+                }
             } else {
                 // 非目标颜色保持静止
                 food.scale = 1;
@@ -516,6 +551,18 @@ export default class GameState {
                 food.opacity = 1;
             }
         });
+    }
+
+    // 随机选择闪烁的小球（高级关卡）
+    selectBlinkingFoods(targetColor) {
+        // 获取所有目标颜色的食物
+        const targetFoods = this.foods.filter(f => f.color === targetColor);
+
+        // 随机打乱并选择 blinkingCount 个
+        const shuffled = [...targetFoods].sort(() => Math.random() - 0.5);
+        const selected = shuffled.slice(0, Math.min(this.blinkingCount, shuffled.length));
+
+        this.blinkingFoodIds = selected.map(f => f.id);
     }
 
     // 获取当前目标颜色

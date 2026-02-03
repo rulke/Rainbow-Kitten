@@ -174,7 +174,7 @@ export default class InstructionsScene {
 
         // 基本操作
         leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎮', '基本操作', [
-            '触摸左下角区域方向摇杆控制蛇的移动方向。蛇会自动前进，你只需改变它的方向。触摸右下角区域加速按钮可以加快蛇的速度。'
+            '触摸左下角区域方向摇杆控制蛇的移动方向，蛇会自动前进，你只需改变它的方向，触摸右下角区域加速按钮可以加快蛇的速度'
         ], [
             { key: '⬆', label: '上' }, { key: '⬇', label: '下' },
             { key: '⬅', label: '左' }, { key: '➡', label: '右' },
@@ -183,13 +183,16 @@ export default class InstructionsScene {
 
         // 游戏目标
         leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎯', '游戏目标', [
-            '按照屏幕上方显示的颜色顺序，吃掉对应颜色的小球。每吃掉一个正确颜色的小球，蛇就会变长一节，并且蛇身颜色会变为该小球的颜色。'
+            '按照屏幕上方显示的颜色顺序吃掉对应颜色闪烁的小球，吃掉场上所有小球完成目标'
         ]) + sectionGap;
 
         // 游戏规则
         leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '△', '游戏规则', [
             '• 必须按照指定的颜色顺序吃小球',
-            '• 吃到错误颜色的小球或者撞到边界及自己会导致游戏结束'
+            '• 吃到错误颜色和未闪烁的小球或者撞到边界及自己会导致游戏失败而结束',
+            '• 吃到正确颜色闪烁的小球，蛇会变长一节，并且蛇身颜色会变为该小球的颜色',
+            '• 加速状态下蛇会变快30%的移动速度，蛇尾会有浅白色的尾迹',
+            '• 蛇经过的地方会留下淡淡的彩色的痕迹'
         ]) + sectionGap;
 
         // ========== 右列 ==========
@@ -274,15 +277,18 @@ export default class InstructionsScene {
         const padding = 10;
         const lineHeight = 16;
         const levels = [
-            { name: '入门：', color: '#4ade80', desc: '红→黄→蓝 (3色×5个)' },
-            { name: '初级：', color: '#22c55e', desc: '红→黄→蓝 (3色×6个)' },
-            { name: '中级：', color: '#facc15', desc: '红→黄→绿→蓝 (4色×6个)' },
-            { name: '进阶：', color: '#fb923c', desc: '红→橙→黄→绿→蓝 (5色×7个)' },
-            { name: '高级：', color: '#f97316', desc: '红→橙→黄→绿→蓝→紫 (6色×7个)' },
-            { name: '专家：', color: '#ef4444', desc: '红→橙→黄→绿→蓝→紫→青 (7色×8个)' },
-            { name: '大师：', color: '#a855f7', desc: '红→橙→黄→绿→蓝→紫→青→粉 (8色×9个)' },
-            { name: '宗师：', color: '#ec4899', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕 (9色×9个)' },
-            { name: '传说：', color: '#f59e0b', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕 (9色×10个)' }
+            { name: '入门：', color: '#4ade80', desc: '红→橙→黄 (3色×5个x5闪烁)' },
+            { name: '初级：', color: '#1dc291ff', desc: '红→橙→黄→绿 (4色×6个x6闪烁)' },
+            { name: '中级：', color: '#facc15', desc: '红→橙→黄→绿→蓝 (5色×7个x7闪烁)' },
+            { name: '进阶：', color: '#fb923c', desc: '红→橙→黄→绿→蓝→紫 (6色×8个x8闪烁)' },
+            { name: '高级：', color: '#f97316', desc: '红→橙→黄→绿→蓝→紫→青 (7色×9个x9闪烁)' },
+            { name: '专家：', color: '#ef4444', desc: '红→橙→黄→绿→蓝→紫→青→粉 (8色×10个x10闪烁)' },
+            { name: '大师：', color: '#a855f7', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕 (9色×10个x10闪烁)' },
+            { name: '宗师：', color: '#ec4899', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕→胭 (10色×10个x10闪烁)' },
+            { name: '传说：', color: '#f59e0b', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕→胭 (10色×10个x7闪烁)' },
+            { name: '迷幻：', color: '#a47cc5ff', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕→胭 (10色×10个x5闪烁)' },
+            { name: '噩梦：', color: '#c55492ff', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕→胭 (10色×10个x3闪烁)' },
+            { name: '地狱：', color: '#11b0bbff', desc: '红→橙→黄→绿→蓝→紫→青→粉→棕→胭 (10色×10个x1闪烁)' }
         ];
 
         const contentH = 30 + levels.length * lineHeight + padding;
@@ -322,10 +328,10 @@ export default class InstructionsScene {
 
         ctx.font = '10px sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.fillText('无尽模式是一个持续挑战模式，考验你的反应速度和策略规划能力。', x + padding, y + padding + 22);
-        ctx.fillText('无尽模式下，蛇的速度会随着游戏得分的增加而逐渐加快。', x + padding, y + padding + 42);
-        ctx.fillText('食物小球的数量也会随着游戏得分的增加而逐渐增加。', x + padding, y + padding + 62);
-        ctx.fillText('蛇的长度和痕迹也会随着吃的食物小球数量的增加而逐渐变长。', x + padding, y + padding + 82);
+        ctx.fillText('无尽模式是一个持续挑战模式，考验你的反应速度和策略规划能力', x + padding, y + padding + 22);
+        ctx.fillText('无尽模式下，蛇的速度会随着游戏得分的增加而逐渐加', x + padding, y + padding + 42);
+        ctx.fillText('食物小球的数量也会随着游戏得分的增加而逐渐增加', x + padding, y + padding + 62);
+        ctx.fillText('蛇的长度和痕迹也会随着吃的食物小球数量的增加而逐渐变长', x + padding, y + padding + 82);
 
         return y + contentH;
     }

@@ -13,15 +13,16 @@ export const colorMap = {
     'purple': { hex: '#e700fcff', name: '紫' },    // 标准紫色
     'cyan': { hex: '#00BCD4', name: '青' },      // 标准青色
     'pink': { hex: '#ff6b9cff', name: '粉' },      // 标准粉色
-    'brown': { hex: '#d6592bce', name: '棕' }      // 标准棕色
+    'brown': { hex: '#d6592bce', name: '棕' },      // 标准棕色
+    'rouge': { hex: '#e02f96ff', name: '胭脂红' },      // 标准胭脂红
 };
 
-// 关卡配置 (9关卡)
+// 关卡配置 (12关卡)
 export const levelData = [
     {
         id: 1,
         name: '入门',
-        colorOrder: ['red', 'yellow', 'blue'],
+        colorOrder: ['red', 'orange', 'yellow'],
         initialSnakeLength: 3,
         gameSpeed: 160,
         foodPerColor: 5
@@ -29,7 +30,7 @@ export const levelData = [
     {
         id: 2,
         name: '初级',
-        colorOrder: ['red', 'yellow', 'blue'],
+        colorOrder: ['red', 'orange', 'yellow', 'green'],
         initialSnakeLength: 3,
         gameSpeed: 150,
         foodPerColor: 6
@@ -37,58 +38,86 @@ export const levelData = [
     {
         id: 3,
         name: '中级',
-        colorOrder: ['red', 'yellow', 'green', 'blue'],
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue'],
         initialSnakeLength: 3,
         gameSpeed: 145,
-        foodPerColor: 6
+        foodPerColor: 7
     },
     {
         id: 4,
         name: '进阶',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue'],
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'],
         initialSnakeLength: 3,
         gameSpeed: 135,
-        foodPerColor: 7
+        foodPerColor: 8
     },
     {
         id: 5,
         name: '高级',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'],
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan'],
         initialSnakeLength: 4,
         gameSpeed: 125,
-        foodPerColor: 7
+        foodPerColor: 9
     },
     {
         id: 6,
         name: '专家',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan'],
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink'],
         initialSnakeLength: 4,
         gameSpeed: 115,
-        foodPerColor: 8
+        foodPerColor: 10
     },
     {
         id: 7,
         name: '大师',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink'],
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown'],
         initialSnakeLength: 4,
         gameSpeed: 110,
-        foodPerColor: 9
+        foodPerColor: 10
     },
     {
         id: 8,
         name: '宗师',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown'],
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
         gameSpeed: 105,
-        foodPerColor: 9
+        foodPerColor: 10
     },
     {
         id: 9,
         name: '传说',
-        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown'],
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
         gameSpeed: 100,
-        foodPerColor: 10
+        foodPerColor: 10,
+        blinkingCount: 7  // 只有7个目标色小球闪烁
+    },
+    {
+        id: 10,
+        name: '迷幻',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
+        initialSnakeLength: 5,
+        gameSpeed: 95,
+        foodPerColor: 10,
+        blinkingCount: 5  // 只有5个目标色小球闪烁
+    },
+    {
+        id: 11,
+        name: '噩梦',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
+        initialSnakeLength: 5,
+        gameSpeed: 90,
+        foodPerColor: 10,
+        blinkingCount: 3  // 只有3个目标色小球闪烁
+    },
+    {
+        id: 12,
+        name: '地狱',
+        colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
+        initialSnakeLength: 5,
+        gameSpeed: 90,
+        foodPerColor: 10,
+        blinkingCount: 1  // 只有1个目标色小球闪烁
     }
 ];
 
@@ -102,7 +131,7 @@ export const SPEED_BOOST_MULTIPLIER = 0.7; // 加速时速度为原来的70%（�
 
 // 无尽模式配置
 export const endlessModeConfig = {
-    maxColors: 9,
+    maxColors: 10,
     maxBallsPerColor: 10,
     initialColors: 5,
     initialBallsPerColor: 5,
