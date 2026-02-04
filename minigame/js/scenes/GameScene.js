@@ -76,11 +76,9 @@ export default class GameScene {
     loadAssets() {
         this.assets = {
             background: wx.createImage(),
-            carpet: wx.createImage(),
             cats: wx.createImage()
         };
-        this.assets.background.src = 'assets/images/background.png';
-        this.assets.carpet.src = 'assets/images/carpet.png';
+        this.assets.background.src = 'assets/images/gamescene.png';
         this.assets.cats.src = 'assets/images/cats.png';
 
         this.assetsLoaded = 0;
@@ -88,14 +86,12 @@ export default class GameScene {
             this.assetsLoaded++;
         };
         this.assets.background.onload = checkLoaded;
-        this.assets.carpet.onload = checkLoaded;
         this.assets.cats.onload = checkLoaded;
     }
 
     isReady() {
         return this.assets &&
-            this.assets.background && this.assets.background.complete &&
-            this.assets.carpet && this.assets.carpet.complete;
+            this.assets.background && this.assets.background.complete;
     }
 
     calculateGameArea() {
@@ -595,16 +591,6 @@ export default class GameScene {
         // 1. 绘制高清房间背景
         if (this.assets.background.complete) {
             ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
-        }
-
-        // 2. 绘制纯净粉色地毯 (严格对齐网格逻辑区域)
-        if (this.assets.carpet.complete) {
-            ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
-            ctx.shadowBlur = 10;
-            ctx.shadowOffsetY = 4;
-            ctx.drawImage(this.assets.carpet, this.gameX, this.gameY, this.gameWidth, this.gameHeight);
-            ctx.restore();
         } else {
             ctx.fillStyle = 'rgba(255, 182, 193, 0.5)';
             this.roundRect(ctx, this.gameX, this.gameY, this.gameWidth, this.gameHeight, 8);
@@ -1033,7 +1019,7 @@ export default class GameScene {
         const btnY = centerY + panelH / 2 - 42;
         const btnW = 120;
         const btnH = 32;
-        this.drawGradientButton(ctx, centerX - btnW / 2, btnY, btnW, btnH, ['#6366F1', '#8B5CF6'], '返回', '←');
+        this.drawGradientButton(ctx, centerX - btnW / 2, btnY, btnW, btnH, ['#6366F1', '#8B5CF6'], '返回');
         this.settingsBackBtn = { x: centerX - btnW / 2, y: btnY, w: btnW, h: btnH };
     }
 

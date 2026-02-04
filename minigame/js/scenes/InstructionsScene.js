@@ -186,7 +186,7 @@ export default class InstructionsScene {
         ctx.font = '13px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('← 返回', btn.x + btn.w / 2, btn.y + btn.h / 2);
+        ctx.fillText('返回', btn.x + btn.w / 2, btn.y + btn.h / 2);
         ctx.restore();
     }
 
