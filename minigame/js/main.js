@@ -79,8 +79,8 @@ export default class Main {
     }
 
     loop() {
-        // 清屏
-        this.ctx.clearRect(0, 0, this.screenWidth, this.screenHeight);
+        // 移除了每个 native 帧的 ctx.clearRect(0, 0, this.screenWidth, this.screenHeight);
+        // 改由各个场景内部负责重绘背景，以防止切换时的白屏闪烁
 
         // 渲染当前场景
         this.sceneManager.render(this.ctx);

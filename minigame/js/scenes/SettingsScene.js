@@ -33,6 +33,10 @@ export default class SettingsScene {
         this.assets.background.src = 'assets/images/background.png';
     }
 
+    isReady() {
+        return this.assets && this.assets.background && this.assets.background.complete;
+    }
+
     calculateLayout() {
         // 安全区域
         const safeLeft = 70;
@@ -155,6 +159,10 @@ export default class SettingsScene {
     }
 
     render(ctx) {
+        // --- 核心优化：确保每一帧都有底色铺垫 ---
+        ctx.fillStyle = '#f3e5ab';
+        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
         // 1. 绘制高清房间背景
         if (this.assets && this.assets.background && this.assets.background.complete) {
             ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
@@ -202,11 +210,11 @@ export default class SettingsScene {
     }
 
     renderSettingsCard(ctx) {
-        // 卡片背景 (深度半透明)
+        // 卡片背景 (不再使用深色填充，只保留轻微边框)
         ctx.save();
         this.roundRect(ctx, this.cardX, this.cardY, this.cardW, this.cardH, 16);
-        ctx.fillStyle = 'rgba(40, 30, 60, 0.4)';
-        ctx.fill();
+        // ctx.fillStyle = 'rgba(40, 30, 60, 0.4)'; // 移除了黑色背景
+        // ctx.fill();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
         ctx.lineWidth = 1;
         ctx.stroke();

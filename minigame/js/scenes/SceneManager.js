@@ -32,25 +32,19 @@ export default class SceneManager {
      * @param {object} params 传递给场景的参数
      */
     switchTo(sceneName, params = {}) {
-        // 销毁当前场景
-        if (this.currentScene && this.currentScene.destroy) {
-            this.currentScene.destroy();
-        }
+        // 如果当前已经在切换同一个场景，则忽略
+        if (this.nextScene && this.nextSceneName === sceneName) return;
 
-        // 强制清除画布（修复首次进入场景白色覆盖层问题）
-        if (this.main.ctx) {
-            this.main.ctx.clearRect(0, 0, this.main.screenWidth, this.main.screenHeight);
-        }
+        console.log(`Switching to scene: ${sceneName}`);
 
-        // 创建新场景
         const SceneClass = this.scenes[sceneName];
         if (SceneClass) {
-            this.currentScene = new SceneClass(this.main, params);
-            this.sceneParams = params;
+            this.nextSceneName = sceneName;
+            this.nextScene = new SceneClass(this.main, params);
 
-            // 立即渲染一帧（确保场景正确显示）
-            if (this.main.ctx && this.currentScene.render) {
-                this.currentScene.render(this.main.ctx);
+            // 如果当前没有任何场景，则立即切换 (通常是启动时)
+            if (!this.currentScene) {
+                this.completeTransition();
             }
         } else {
             console.error('Scene not found:', sceneName);
@@ -58,9 +52,30 @@ export default class SceneManager {
     }
 
     /**
+     * 完成场景切换逻辑
+     */
+    completeTransition() {
+        if (!this.nextScene) return;
+
+        // 销毁旧场景
+        if (this.currentScene && this.currentScene.destroy) {
+            this.currentScene.destroy();
+        }
+
+        // 替换场景
+        this.currentScene = this.nextScene;
+        this.nextScene = null;
+        this.nextSceneName = null;
+
+        console.log('Scene transition complete');
+    }
+
+    /**
      * 渲染当前场景
      */
     render(ctx) {
+        // 核心优化：如果正在切换中，且新场景还没完全准备好，则继续渲染旧场景
+        // 但如果新场景已经准备好了首帧（即使背景没加载完），我们也在其内部做了底色填充
         if (this.currentScene && this.currentScene.render) {
             this.currentScene.render(ctx);
         }
@@ -70,6 +85,22 @@ export default class SceneManager {
      * 更新当前场景
      */
     update() {
+        // 检查新场景是否已经准备好
+        if (this.nextScene) {
+            // 检查场景资源的“就绪”状态。如果场景没有实现 isReady 默认 TRUE
+            const isReady = this.nextScene.isReady ? this.nextScene.isReady() : true;
+
+            if (isReady) {
+                this.completeTransition();
+            } else {
+                // 如果没准备好，继续更新旧场景以保证画面是活的
+                if (this.currentScene && this.currentScene.update) {
+                    this.currentScene.update();
+                }
+                return;
+            }
+        }
+
         if (this.currentScene && this.currentScene.update) {
             this.currentScene.update();
         }

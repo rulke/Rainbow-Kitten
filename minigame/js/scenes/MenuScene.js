@@ -30,6 +30,10 @@ export default class MenuScene {
         this.assets.background.src = 'assets/images/background.png';
     }
 
+    isReady() {
+        return this.assets && this.assets.background && this.assets.background.complete;
+    }
+
     calculateLayout() {
         const centerX = this.screenWidth / 2;
         const centerY = this.screenHeight / 2;
@@ -160,12 +164,13 @@ export default class MenuScene {
 
 
     render(ctx) {
-        // 1. 绘制高清房间背景
+        // --- 核心优化：确保每一帧都有底色铺垫，防止图片加载瞬间的白/黑屏 ---
+        ctx.fillStyle = '#f3e5ab';
+        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
+        // 1. 绘制高清房间背景 (如果已加载则覆盖底色)
         if (this.assets && this.assets.background && this.assets.background.complete) {
             ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
-        } else {
-            ctx.fillStyle = '#f3e5ab';
-            ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
         }
 
         // 绘制背景装饰光晕 (改为更柔和的暖色)

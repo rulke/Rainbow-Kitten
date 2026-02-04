@@ -36,6 +36,10 @@ export default class LevelSelectScene {
         this.assets.background.src = 'assets/images/background.png';
     }
 
+    isReady() {
+        return this.assets && this.assets.background && this.assets.background.complete;
+    }
+
     getUnlockedLevel() {
         try {
             const data = wx.getStorageSync('gameProgress');
@@ -148,12 +152,13 @@ export default class LevelSelectScene {
     }
 
     render(ctx) {
+        // --- 核心优化：确保每一帧都有底色铺垫 ---
+        ctx.fillStyle = '#f3e5ab';
+        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
         // 1. 绘制高清房间背景
         if (this.assets && this.assets.background && this.assets.background.complete) {
             ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
-        } else {
-            ctx.fillStyle = '#f3e5ab';
-            ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
         }
 
         // 绘制背景装饰光晕 (改为更柔和的暖色)

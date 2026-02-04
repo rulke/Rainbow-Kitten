@@ -92,6 +92,12 @@ export default class GameScene {
         this.assets.cats.onload = checkLoaded;
     }
 
+    isReady() {
+        return this.assets &&
+            this.assets.background && this.assets.background.complete &&
+            this.assets.carpet && this.assets.carpet.complete;
+    }
+
     calculateGameArea() {
         const gs = this.gameState;
         const aspectRatio = gs.canvasWidth / gs.canvasHeight;
@@ -582,12 +588,13 @@ export default class GameScene {
     }
 
     renderBackground(ctx) {
-        // 1. 绘制高清房间背景 (全屏覆盖，参考图3的新平铺风格)
+        // --- 核心优化：确保每一帧都有底色铺垫 ---
+        ctx.fillStyle = '#f3e5ab';
+        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+
+        // 1. 绘制高清房间背景
         if (this.assets.background.complete) {
             ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
-        } else {
-            ctx.fillStyle = '#f3e5ab';
-            ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
         }
 
         // 2. 绘制纯净粉色地毯 (严格对齐网格逻辑区域)
