@@ -24,6 +24,16 @@ export default class LevelSelectScene {
 
         // 计算布局
         this.calculateLayout();
+
+        // 加载资源
+        this.loadAssets();
+    }
+
+    loadAssets() {
+        this.assets = {
+            background: wx.createImage()
+        };
+        this.assets.background.src = 'assets/images/background.png';
     }
 
     getUnlockedLevel() {
@@ -98,14 +108,23 @@ export default class LevelSelectScene {
         ctx.closePath();
     }
 
-    // 绘制毛玻璃面板
+    // 绘制基于背景图的面板
     drawGlassPanel(ctx, x, y, w, h, radius = 16) {
         ctx.save();
         this.roundRect(ctx, x, y, w, h, radius);
-        ctx.fillStyle = 'rgba(60, 50, 90, 0.5)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.lineWidth = 1;
+        ctx.clip();
+
+        if (this.assets && this.assets.background && this.assets.background.complete) {
+            ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fill();
+        } else {
+            ctx.fillStyle = 'rgba(60, 50, 90, 0.5)';
+            ctx.fill();
+        }
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
     }
@@ -129,18 +148,18 @@ export default class LevelSelectScene {
     }
 
     render(ctx) {
-        // 绘制渐变背景
-        const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#550bddff');
-        gradient.addColorStop(0.5, '#840fd1ff');
-        gradient.addColorStop(1, '#d113c1ff');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+        // 1. 绘制高清房间背景
+        if (this.assets && this.assets.background && this.assets.background.complete) {
+            ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
+        } else {
+            ctx.fillStyle = '#f3e5ab';
+            ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+        }
 
-        // 绘制背景装饰光晕
+        // 绘制背景装饰光晕 (改为更柔和的暖色)
         this.renderBackgroundBlobs(ctx);
 
-        // 绘制主面板
+        // 绘制主面板 (基于背景图)
         this.drawGlassPanel(ctx, this.panelX, this.panelY, this.panelW, this.panelH, 16);
 
         // 绘制标题

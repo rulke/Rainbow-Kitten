@@ -20,6 +20,16 @@ export default class InstructionsScene {
 
         // 计算布局
         this.calculateLayout();
+
+        // 加载资源
+        this.loadAssets();
+    }
+
+    loadAssets() {
+        this.assets = {
+            background: wx.createImage()
+        };
+        this.assets.background.src = 'assets/images/background.png';
     }
 
     calculateLayout() {
@@ -69,12 +79,22 @@ export default class InstructionsScene {
         ctx.closePath();
     }
 
+    // 绘制基于背景图的面板
     drawGlassPanel(ctx, x, y, w, h, radius = 12) {
         ctx.save();
         this.roundRect(ctx, x, y, w, h, radius);
-        ctx.fillStyle = 'rgba(60, 50, 90, 0.5)';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.clip();
+
+        if (this.assets && this.assets.background && this.assets.background.complete) {
+            ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fill();
+        } else {
+            ctx.fillStyle = 'rgba(60, 50, 90, 0.5)';
+            ctx.fill();
+        }
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
@@ -83,9 +103,10 @@ export default class InstructionsScene {
     drawSectionPanel(ctx, x, y, w, h) {
         ctx.save();
         this.roundRect(ctx, x, y, w, h, 10);
-        ctx.fillStyle = 'rgba(40, 30, 60, 0.5)';
+        // 区块面板使用更深的半透明色，增加层次感
+        ctx.fillStyle = 'rgba(40, 30, 60, 0.4)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
@@ -110,13 +131,13 @@ export default class InstructionsScene {
     }
 
     render(ctx) {
-        // 渐变背景
-        const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#550bddff');
-        gradient.addColorStop(0.5, '#840fd1ff');
-        gradient.addColorStop(1, '#d113c1ff');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+        // 1. 绘制高清房间背景
+        if (this.assets && this.assets.background && this.assets.background.complete) {
+            ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
+        } else {
+            ctx.fillStyle = '#f3e5ab';
+            ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+        }
 
         // 背景光晕
         this.renderBackgroundBlobs(ctx);

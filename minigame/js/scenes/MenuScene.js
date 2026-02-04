@@ -16,20 +16,33 @@ export default class MenuScene {
         // 创建按钮数据
         this.createButtons();
 
+        // 加载资源
+        this.loadAssets();
+
         // 播放背景音乐
         this.main.audioManager.playBgm();
+    }
+
+    loadAssets() {
+        this.assets = {
+            background: wx.createImage()
+        };
+        this.assets.background.src = 'assets/images/background.png';
     }
 
     calculateLayout() {
         const centerX = this.screenWidth / 2;
         const centerY = this.screenHeight / 2;
 
-        // 主面板尺寸 - 更紧凑
-        this.panelW = Math.min(this.screenWidth * 0.75, 520);
-        this.panelH = Math.min(this.screenHeight * 0.55, 260);
-        this.panelX = centerX - this.panelW / 2;
-        this.panelY = centerY - this.panelH / 2 + 25;
-        this.panelRadius = 20;
+        // 按钮区域尺寸
+        this.btnWidth = 160;
+        this.btnHeight = 38;
+        this.btnGap = 10;
+
+        // 按钮整体区域起始位置 - 居中分布在地毯区域
+        const totalBtnHeight = 4 * this.btnHeight + 3 * this.btnGap;
+        this.btnAreaX = centerX - this.btnWidth / 2;
+        this.btnAreaY = centerY - totalBtnHeight / 2 + 2; // 稍微向下移动以对齐地毯中心
 
         // 内部边距
         this.padding = 35;
@@ -50,17 +63,28 @@ export default class MenuScene {
         ctx.closePath();
     }
 
-    // 绘制毛玻璃面板
+    // 绘制基于背景图的面板
     drawGlassPanel(ctx, x, y, w, h, radius = 16) {
         ctx.save();
         this.roundRect(ctx, x, y, w, h, radius);
+        ctx.clip(); // 裁剪以确背景图只在面板内显示
 
-        // 毛玻璃背景 - 更透明
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.fill();
+        // 如果背景图已加载，绘制背景图
+        if (this.assets && this.assets.background && this.assets.background.complete) {
+            // 这里使用背景图的一部分或者全部，为了风格统一，我们可以在面板位置绘制背景图
+            // 这种方式能让面板看起来像是直接从背景“隆起”的
+            ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
 
-        // 边框光晕
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            // 增加一层半透明蒙版，让面板文字更清晰
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fill();
+        } else {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.fill();
+        }
+
+        // 边框和内阴影效果
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -90,50 +114,42 @@ export default class MenuScene {
     }
 
     createButtons() {
-        // 按钮区域在面板右侧 - 4个按钮
-        const btnWidth = 150;
-        const btnHeight = 38;
-        const btnGap = 10;
-        const btnAreaX = this.panelX + this.panelW - btnWidth - this.padding;
-        const totalBtnHeight = 4 * btnHeight + 3 * btnGap;
-        const startY = this.panelY + (this.panelH - totalBtnHeight) / 2;
-
         this.menuButtons = [
             {
-                x: btnAreaX,
-                y: startY,
-                w: btnWidth,
-                h: btnHeight,
+                x: this.btnAreaX,
+                y: this.btnAreaY,
+                w: this.btnWidth,
+                h: this.btnHeight,
                 colors: ['#A855F7', '#7C3AED'],
                 text: '无尽模式',
                 icon: '∞',
                 action: 'endless'
             },
             {
-                x: btnAreaX,
-                y: startY + (btnHeight + btnGap),
-                w: btnWidth,
-                h: btnHeight,
+                x: this.btnAreaX,
+                y: this.btnAreaY + (this.btnHeight + this.btnGap),
+                w: this.btnWidth,
+                h: this.btnHeight,
                 colors: ['#3B82F6', '#2563EB'],
                 text: '选择关卡',
                 icon: '≡',
                 action: 'levels'
             },
             {
-                x: btnAreaX,
-                y: startY + 2 * (btnHeight + btnGap),
-                w: btnWidth,
-                h: btnHeight,
+                x: this.btnAreaX,
+                y: this.btnAreaY + 2 * (this.btnHeight + this.btnGap),
+                w: this.btnWidth,
+                h: this.btnHeight,
                 colors: ['#F97316', '#EA580C'],
                 text: '游戏说明',
                 icon: '📖',
                 action: 'instructions'
             },
             {
-                x: btnAreaX,
-                y: startY + 3 * (btnHeight + btnGap),
-                w: btnWidth,
-                h: btnHeight,
+                x: this.btnAreaX,
+                y: this.btnAreaY + 3 * (this.btnHeight + this.btnGap),
+                w: this.btnWidth,
+                h: this.btnHeight,
                 colors: ['#EC4899', '#DB2777'],
                 text: '音效设置',
                 icon: '⚙',
@@ -144,25 +160,19 @@ export default class MenuScene {
 
 
     render(ctx) {
-        // 绘制渐变背景
-        const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#550bddff');
-        gradient.addColorStop(0.5, '#840fd1ff');
-        gradient.addColorStop(1, '#d113c1ff');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+        // 1. 绘制高清房间背景
+        if (this.assets && this.assets.background && this.assets.background.complete) {
+            ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
+        } else {
+            ctx.fillStyle = '#f3e5ab';
+            ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+        }
 
-        // 绘制背景装饰光晕
+        // 绘制背景装饰光晕 (改为更柔和的暖色)
         this.renderBackgroundBlobs(ctx);
 
         // 绘制标题
         this.renderTitle(ctx);
-
-        // 绘制主面板（毛玻璃效果）
-        this.drawGlassPanel(ctx, this.panelX, this.panelY, this.panelW, this.panelH, this.panelRadius);
-
-        // 绘制游戏说明区域
-        this.renderInstructions(ctx);
 
         // 绘制按钮
         this.menuButtons.forEach(btn => {
@@ -171,12 +181,20 @@ export default class MenuScene {
     }
 
     renderBackgroundBlobs(ctx) {
-        // 蓝色光晕 (左下)
+        // 暖橙色光晕 (左下)
         this.drawBlob(ctx,
             -this.screenWidth * 0.1,
             this.screenHeight * 0.5,
             this.screenWidth * 0.4,
-            'rgba(27, 101, 221, 0.15)'
+            'rgba(255, 200, 150, 0.1)'
+        );
+
+        // 粉黄色光晕 (右上)
+        this.drawBlob(ctx,
+            this.screenWidth * 0.7,
+            -this.screenHeight * 0.1,
+            this.screenWidth * 0.4,
+            'rgba(255, 255, 180, 0.1)'
         );
 
         // 粉红色光晕 (右上)
@@ -213,7 +231,8 @@ export default class MenuScene {
 
     renderTitle(ctx) {
         const centerX = this.screenWidth / 2;
-        const titleY = this.panelY - 50;
+        // 标题位置下移，原本是 panelY-50，现在面板没了，直接相对于屏幕中心
+        const titleY = this.screenHeight * 0.15; // 下移标题位置到更显眼的地方
 
         // 彩虹标题 "彩色贪吃蛇"
         const title = '彩色贪吃蛇';

@@ -66,8 +66,30 @@ export default class GameScene {
         // 时间跟踪
         this.lastTime = Date.now();
 
+        // 加载资源
+        this.loadAssets();
+
         // 播放背景音乐
         this.main.audioManager.playBgm();
+    }
+
+    loadAssets() {
+        this.assets = {
+            background: wx.createImage(),
+            carpet: wx.createImage(),
+            cats: wx.createImage()
+        };
+        this.assets.background.src = 'assets/images/background.png';
+        this.assets.carpet.src = 'assets/images/carpet.png';
+        this.assets.cats.src = 'assets/images/cats.png';
+
+        this.assetsLoaded = 0;
+        const checkLoaded = () => {
+            this.assetsLoaded++;
+        };
+        this.assets.background.onload = checkLoaded;
+        this.assets.carpet.onload = checkLoaded;
+        this.assets.cats.onload = checkLoaded;
     }
 
     calculateGameArea() {
@@ -401,7 +423,7 @@ export default class GameScene {
 
 
     render(ctx) {
-        // 重置Canvas状态（修复首次进入白色覆盖层问题）
+        // 重置Canvas状态
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         ctx.shadowColor = 'transparent';
@@ -409,21 +431,13 @@ export default class GameScene {
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 0;
 
-        // 渐变背景
-        const gradient = ctx.createLinearGradient(0, 0, this.screenWidth, this.screenHeight);
-        gradient.addColorStop(0, '#550bddff');
-        gradient.addColorStop(0.5, '#840fd1ff');
-        gradient.addColorStop(1, '#d113c1ff');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
-
-        // 背景光晕
-        this.renderBackgroundBlobs(ctx);
+        // 绘制温馨背景 (木地板 + 地毯)
+        this.renderBackground(ctx);
 
         // 绘制HUD
         this.renderHUD(ctx);
 
-        // 绘制游戏区域 (玻璃面板)
+        // 绘制游戏区域
         this.renderGameArea(ctx);
 
         // 绘制颜色计数 (左侧)
@@ -567,27 +581,50 @@ export default class GameScene {
         ctx.restore();
     }
 
-    renderGameArea(ctx) {
-        // 游戏区域玻璃面板
-        this.drawGlassPanel(ctx, this.gameX, this.gameY, this.gameWidth, this.gameHeight, 12);
+    renderBackground(ctx) {
+        // 1. 绘制高清房间背景 (全屏覆盖，参考图3的新平铺风格)
+        if (this.assets.background.complete) {
+            ctx.drawImage(this.assets.background, 0, 0, this.screenWidth, this.screenHeight);
+        } else {
+            ctx.fillStyle = '#f3e5ab';
+            ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+        }
 
-        // 速度提升发光效果（无尽模式）
+        // 2. 绘制纯净粉色地毯 (严格对齐网格逻辑区域)
+        if (this.assets.carpet.complete) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(this.assets.carpet, this.gameX, this.gameY, this.gameWidth, this.gameHeight);
+            ctx.restore();
+        } else {
+            ctx.fillStyle = 'rgba(255, 182, 193, 0.5)';
+            this.roundRect(ctx, this.gameX, this.gameY, this.gameWidth, this.gameHeight, 8);
+            ctx.fill();
+        }
+    }
+
+    renderGameArea(ctx) {
+        // 移除了原来的 drawGlassPanel，因为背景现在是地毯图片
+
+        // 速度提升发光效果
         if (this.isEndless && this.gameState.speedLevelUp) {
             const elapsed = Date.now() - (this.gameState.speedLevelUpTime || 0);
-            const duration = 1000; // 发光持续1秒
+            const duration = 1000;
 
             if (elapsed < duration) {
-                const alpha = 0.6 * (1 - elapsed / duration); // 渐隐效果
+                const alpha = 0.6 * (1 - elapsed / duration);
                 ctx.save();
-                ctx.strokeStyle = `rgba(255, 200, 0, ${alpha})`;
-                ctx.lineWidth = 4;
-                ctx.shadowColor = '#fbff00ff';
-                ctx.shadowBlur = 20;
-                this.roundRect(ctx, this.gameX - 2, this.gameY - 2, this.gameWidth + 4, this.gameHeight + 4, 14);
+                ctx.strokeStyle = `rgba(255, 230, 100, ${alpha})`;
+                ctx.lineWidth = 6;
+                ctx.shadowColor = '#fff700';
+                ctx.shadowBlur = 15;
+                this.roundRect(ctx, this.gameX - 4, this.gameY - 4, this.gameWidth + 8, this.gameHeight + 8, 8);
                 ctx.stroke();
                 ctx.restore();
             } else {
-                this.gameState.speedLevelUp = false; // 发光结束
+                this.gameState.speedLevelUp = false;
             }
         }
 
@@ -657,27 +694,38 @@ export default class GameScene {
         const gs = this.gameState;
 
         gs.foods.forEach(food => {
-            ctx.save();
-
             const x = this.gameX + food.x * this.cellWidth + this.cellWidth / 2;
             const y = this.gameY + food.y * this.cellHeight + this.cellHeight / 2;
 
+            ctx.save();
             ctx.translate(x, y);
             ctx.scale(food.scale, food.scale);
             ctx.globalAlpha = food.opacity;
 
-            // 绘制食物圆形 (带光晕效果)
-            const radius = this.cellWidth / 2 - 1;
-            ctx.fillStyle = colorMap[food.color]?.hex || '#FFF';
-            ctx.shadowColor = colorMap[food.color]?.hex || '#FFF';
-            ctx.shadowBlur = 1.2;
+            // 绘制毛绒感食物 (仿毛线球)
+            const radius = this.cellWidth / 2 - 2;
+            const color = colorMap[food.color]?.hex || '#FFF';
+
+            // 底色
+            ctx.fillStyle = color;
             ctx.beginPath();
             ctx.arc(0, 0, radius, 0, Math.PI * 2);
             ctx.fill();
-            ctx.shadowBlur = 0;
 
-            // 高光效果
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            // 绘制毛线交叉线
+            ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-radius, -radius / 2);
+            ctx.quadraticCurveTo(0, 0, -radius, radius / 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(radius, -radius / 2);
+            ctx.quadraticCurveTo(0, 0, radius, radius / 2);
+            ctx.stroke();
+
+            // 高亮
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
             ctx.beginPath();
             ctx.arc(-radius / 3, -radius / 3, radius / 3, 0, Math.PI * 2);
             ctx.fill();
@@ -688,34 +736,50 @@ export default class GameScene {
 
     renderSnake(ctx) {
         const gs = this.gameState;
-        const isBoost = gs.isSpeedBoost;
+        if (!gs.snake || gs.snake.length === 0) return;
 
-        gs.snake.forEach((segment, index) => {
-            const x = this.gameX + segment.x * this.cellWidth;
-            const y = this.gameY + segment.y * this.cellHeight;
-            const color = colorMap[segment.color]?.hex || '#FF0000';
+        // 设置阴影（猫咪立体感）
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
 
-            ctx.save();
+        for (let i = 0; i < gs.snake.length; i++) {
+            const segment = gs.snake[i];
+            const px = this.gameX + segment.x * this.cellWidth;
+            const py = this.gameY + segment.y * this.cellHeight;
 
-            ctx.fillStyle = color;
-            ctx.fillRect(x + 1, y + 1, this.cellWidth - 2, this.cellHeight - 2);
+            if (this.assets.cats.complete) {
+                // 根据索引从 sprite sheet 选择不同的猫组件
+                // 假设 cats.png 宽 600px, 高 100px, 包含 6 个 100x100 的小图
+                // 0: 橘猫头, 1: 橘猫身, 2: 橘猫尾 (此处根据颜色索引可以扩展)
 
-            // 头部高光（加速时更亮）
-            if (index === 0) {
-                ctx.fillStyle = isBoost ? 'rgba(255, 255, 255, 0.6)' : 'rgba(255, 255, 255, 0.35)';
-                ctx.fillRect(
-                    x + this.cellWidth * 0.25,
-                    y + this.cellHeight * 0.25,
-                    this.cellWidth * 0.5,
-                    this.cellHeight * 0.5
-                );
+                if (i === 0) {
+                    // 猫头 - 需要旋转
+                    ctx.save();
+                    ctx.translate(px + this.cellWidth / 2, py + this.cellHeight / 2);
+                    const angle = Math.atan2(gs.direction.y, gs.direction.x);
+                    ctx.rotate(angle);
+                    ctx.drawImage(this.assets.cats, 0, 0, 100, 100, -this.cellWidth / 2, -this.cellHeight / 2, this.cellWidth, this.cellHeight);
+                    ctx.restore();
+                } else if (i === gs.snake.length - 1) {
+                    // 尾巴
+                    ctx.drawImage(this.assets.cats, 200, 0, 100, 100, px, py, this.cellWidth, this.cellHeight);
+                } else {
+                    // 身体
+                    ctx.drawImage(this.assets.cats, 100, 0, 100, 100, px, py, this.cellWidth, this.cellHeight);
+                }
+            } else {
+                // 降级：绘制圆角块
+                ctx.fillStyle = colorMap[segment.color]?.hex || '#FF0000';
+                this.roundRect(ctx, px + 1, py + 1, this.cellWidth - 2, this.cellHeight - 2, 4);
+                ctx.fill();
             }
-
-            ctx.restore();
-        });
+        }
+        ctx.restore();
 
         // 加速时绘制速度线条效果
-        if (isBoost && gs.snake.length > 0) {
+        if (gs.isSpeedBoost && gs.snake.length > 0) {
             this.renderSpeedLines(ctx);
         }
     }
