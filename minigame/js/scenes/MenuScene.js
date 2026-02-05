@@ -280,10 +280,10 @@ export default class MenuScene {
             x += ctx.measureText(title[i]).width;
         }
 
-        // 副标题 "Rainbow Snake"
+        // 副标题 "Rainbow Kitten"
         ctx.font = '12px sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.fillText('Rainbow Snake', centerX, titleY + 25);
+        ctx.fillText('Rainbow Kitten', centerX, titleY + 25);
     }
 
     renderInstructions(ctx) {

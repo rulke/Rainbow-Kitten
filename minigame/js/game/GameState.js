@@ -203,7 +203,7 @@ export default class GameState {
             attempts++;
 
             if (attempts > maxAttempts) {
-                console.warn('无法找到可用位置创建食物');
+                console.warn('无法找到可用位置创建物品');
                 return null;
             }
         } while (this.isPositionOccupied(x, y) || (!isTargetColor && this.isNearSnakeHead(x, y, head)));
@@ -349,7 +349,7 @@ export default class GameState {
                         return {
                             ate: false,
                             collision: true,
-                            reason: `吃到了未闪烁的食物！应该吃${colorMap[targetColor].name}色闪烁的食物。`
+                            reason: `吃到了未闪烁的物品！应该吃${colorMap[targetColor].name}色闪烁的物品。`
                         };
                     }
                     // 吃到正确颜色（且是闪烁的）
@@ -359,7 +359,7 @@ export default class GameState {
                     return {
                         ate: false,
                         collision: true,
-                        reason: `吃到了错误颜色的食物！应该吃${colorMap[targetColor].name}色的食物。`
+                        reason: `吃到了错误颜色的物品！应该吃${colorMap[targetColor].name}色的物品。`
                     };
                 }
             }
