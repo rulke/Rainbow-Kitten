@@ -756,31 +756,58 @@ export default class GameScene {
                 const drawH = this.cellHeight * drawScale;
 
                 if (i === 0) {
-                    // 猫头 - 基于移动方向旋转
+                    // 猫头 - 精准方向处理
                     ctx.save();
                     ctx.translate(px + this.cellWidth / 2, py + this.cellHeight / 2);
-                    const angle = Math.atan2(gs.direction.y, gs.direction.x);
-                    ctx.rotate(angle);
-                    // 列索引 0 = 头
-                    ctx.drawImage(this.assets.cats, 0, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
+
+                    if (gs.direction.x === -1) {
+                        // 向左：水平镜像翻转 + 垂直镜像翻转（等效于 180度）
+                        // 但为了让耳朵保持向上，我们只做水平镜像（如果原图脸朝右）
+                        // 逻辑：脸朝左，耳朵必须向上。
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(this.assets.cats, 0, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
+                    } else if (gs.direction.y === -1) {
+                        // 向上：旋转 -90度 或 270度
+                        ctx.rotate(-Math.PI / 2);
+                        ctx.drawImage(this.assets.cats, 0, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
+                    } else if (gs.direction.y === 1) {
+                        // 向下：旋转 90度
+                        ctx.rotate(Math.PI / 2);
+                        ctx.drawImage(this.assets.cats, 0, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
+                    } else {
+                        // 向右：原始方向
+                        ctx.drawImage(this.assets.cats, 0, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
+                    }
                     ctx.restore();
                 } else if (i === gs.snake.length - 1) {
                     // 尾巴 - 基于最后一节相对于前一节的方向旋转
                     const prev = gs.snake[i - 1];
-                    const dx = prev.x - segment.x;
-                    const dy = prev.y - segment.y;
+                    // 尾巴的方向取决于从上一节指向当前节的方向
+                    const dx = segment.x - prev.x;
+                    const dy = segment.y - prev.y;
+
                     ctx.save();
                     ctx.translate(px + this.cellWidth / 2, py + this.cellHeight / 2);
                     const angle = Math.atan2(dy, dx);
                     ctx.rotate(angle);
-                    // 列索引 2 = 尾
+                    // 列索引 2 = 尾 (原素材尾巴尖端应朝左，所以如果想让它向后指，可能需要 180度或保持默认)
+                    // 假设列2原素材是朝左的，我们旋转角是朝向后方的
                     ctx.drawImage(this.assets.cats, 2 * spriteSize, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
                     ctx.restore();
                 } else {
-                    // 身体 - 圆柱状
-                    // 列索引 1 = 身
+                    // 身体 - 根据前后节方向旋转
+                    const next = gs.snake[i - 1];
+                    const dx = next.x - segment.x;
+                    const dy = next.y - segment.y;
+
                     ctx.save();
-                    ctx.drawImage(this.assets.cats, 1 * spriteSize, row * spriteSize, spriteSize, spriteSize, px - (drawW - this.cellWidth) / 2, py - (drawH - this.cellHeight) / 2, drawW, drawH);
+                    ctx.translate(px + this.cellWidth / 2, py + this.cellHeight / 2);
+                    // 如果 dy 不为 0，说明是垂直移动，身体需要旋转 90 度
+                    if (dy !== 0) {
+                        ctx.rotate(Math.PI / 2);
+                    }
+                    // 列索引 1 = 身
+                    ctx.drawImage(this.assets.cats, 1 * spriteSize, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
                     ctx.restore();
                 }
             } else {
