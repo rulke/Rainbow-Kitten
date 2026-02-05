@@ -64,8 +64,18 @@ export default class SceneManager {
 
         // 替换场景
         this.currentScene = this.nextScene;
+        const sceneName = this.nextSceneName;
         this.nextScene = null;
         this.nextSceneName = null;
+
+        // 核心修复：在新场景完全激活后，调用其进入方法（用于播放音乐等）
+        // 这样可以避免旧场景 destroy() 里的 stopBgm() 误伤新场景刚开启的音乐
+        if (this.currentScene.onEnter) {
+            this.currentScene.onEnter();
+        } else if (sceneName === 'menu') {
+            // 如果菜单场景没写 onEnter，也确保播放 BGM
+            this.main.audioManager.playBgm();
+        }
 
         console.log('Scene transition complete');
     }

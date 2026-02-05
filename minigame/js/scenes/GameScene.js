@@ -1395,6 +1395,6 @@ export default class GameScene {
     }
 
     destroy() {
-        this.main.audioManager.stopBgm();
+        // 停止加速等游戏状态，音乐由 SceneManager 协调
     }
 }

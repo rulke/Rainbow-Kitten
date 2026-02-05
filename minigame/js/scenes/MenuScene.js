@@ -18,8 +18,10 @@ export default class MenuScene {
 
         // 加载资源
         this.loadAssets();
+    }
 
-        // 播放背景音乐
+    onEnter() {
+        // 只有在场景真正激活（旧场景销毁后）才播放背景音乐
         this.main.audioManager.playBgm();
     }
 
