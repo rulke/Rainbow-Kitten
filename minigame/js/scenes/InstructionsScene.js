@@ -134,6 +134,23 @@ export default class InstructionsScene {
         ctx.restore();
     }
 
+    update() {
+        // 惯性滚动
+        if (!this.isDragging && Math.abs(this.velocity) > 0.5) {
+            this.scrollY += this.velocity;
+            this.velocity *= 0.92; // 摩擦力
+
+            // 边界回弹
+            if (this.scrollY < 0) {
+                this.scrollY = 0;
+                this.velocity = 0;
+            } else if (this.scrollY > this.maxScrollY) {
+                this.scrollY = this.maxScrollY;
+                this.velocity = 0;
+            }
+        }
+    }
+
     render(ctx) {
         // --- 核心优化：确保每一帧都有底色铺垫 ---
         ctx.fillStyle = '#f3e5ab';
@@ -192,46 +209,66 @@ export default class InstructionsScene {
 
     renderContent(ctx) {
         const offsetY = -this.scrollY;
-        let leftY = this.contentStartY + 8 + offsetY;
-        let rightY = this.contentStartY + 8 + offsetY;
+        // 计算绝对位置（不含偏移）用于更新总高度
+        let leftAbsoluteY = this.contentStartY + 8;
+        let rightAbsoluteY = this.contentStartY + 8;
         const sectionGap = 10;
 
         // ========== 左列 ==========
 
         // 基本操作
-        leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎮', '基本操作', [
+        leftAbsoluteY = this.renderSection(ctx, this.leftColX, leftAbsoluteY + offsetY, this.colWidth, '🎮', '基本操作', [
             '触摸左下角区域方向摇杆控制猫猫的移动方向，猫猫会自动前进，你只需改变它的方向，触摸右下角区域加速按钮可以加快猫猫的速度'
         ], [
             { key: '⬆', label: '上' }, { key: '⬇', label: '下' },
             { key: '⬅', label: '左' }, { key: '➡', label: '右' },
             { key: '⏸', label: '暂停' }, { key: '⚡', label: '加速' }
-        ]) + sectionGap;
+        ], true) - offsetY + sectionGap;
 
         // 游戏目标
-        leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎯', '游戏目标', [
+        leftAbsoluteY = this.renderSection(ctx, this.leftColX, leftAbsoluteY + offsetY, this.colWidth, '🎯', '游戏目标', [
             '按照屏幕上方显示的颜色顺序吃掉对应颜色闪烁的物品，吃掉场上所有物品完成目标'
-        ]) + sectionGap;
+        ]) - offsetY + sectionGap;
 
         // 游戏规则
-        leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '△', '游戏规则', [
+        leftAbsoluteY = this.renderSection(ctx, this.leftColX, leftAbsoluteY + offsetY, this.colWidth, '△', '游戏规则', [
             '• 必须按照指定的颜色顺序吃物品',
             '• 吃到错误颜色和未闪烁的物品或者撞到边界及自己会导致游戏失败而结束',
             '• 吃到正确颜色闪烁的物品，猫猫会变长一节，并且猫猫身体可能会变为物品的颜色',
             '• 加速状态下猫猫会变快30%的移动速度，猫猫尾巴会有浅白色的尾迹',
             '• 猫猫经过的地方会留下淡淡的彩色的痕迹'
-        ]) + sectionGap;
+        ]) - offsetY + sectionGap;
 
         // ========== 右列 ==========
 
         // 关卡难度
-        rightY = this.renderLevelSection(ctx, this.rightColX, rightY, this.colWidth) + sectionGap;
+        rightAbsoluteY = this.renderLevelSection(ctx, this.rightColX, rightAbsoluteY + offsetY, this.colWidth) - offsetY + sectionGap;
 
         // 无尽模式
-        rightY = this.renderEndlessSection(ctx, this.rightColX, rightY, this.colWidth) + sectionGap;
+        rightAbsoluteY = this.renderEndlessSection(ctx, this.rightColX, rightAbsoluteY + offsetY, this.colWidth) - offsetY + sectionGap;
 
-        // 计算最大滚动
-        const maxContentY = Math.max(leftY, rightY);
-        this.maxScrollY = Math.max(0, maxContentY - this.contentStartY - this.viewportH + 20);
+        // 联系作者
+        rightAbsoluteY = this.renderSection(ctx, this.rightColX, rightAbsoluteY + offsetY, this.colWidth, '✉', '联系作者', [
+            '如有任何问题与建议，请联系：luckyzgl0@gmail.com'
+        ]) - offsetY + sectionGap;
+
+        // 计算最大滚动距离
+        const maxContentY = Math.max(leftAbsoluteY, rightAbsoluteY);
+        this.maxScrollY = Math.max(0, maxContentY - this.contentStartY - this.viewportH + 10);
+    }
+
+    // 辅助方法：预计算板块高度
+    calculateSectionHeight(ctx, w, texts, hasControls = false) {
+        const padding = 10;
+        const lineHeight = 16;
+        let contentH = 30; // 标题
+        texts.forEach(text => {
+            const lines = this.wrapText(ctx, text, w - padding * 2, '11px sans-serif');
+            contentH += lines.length * lineHeight;
+        });
+        if (hasControls) contentH += 35;
+        contentH += padding;
+        return contentH;
     }
 
     renderSection(ctx, x, y, w, icon, title, texts, controls = null) {
@@ -343,7 +380,25 @@ export default class InstructionsScene {
 
     renderEndlessSection(ctx, x, y, w) {
         const padding = 10;
-        const contentH = 109;
+        const font = '10px sans-serif';
+        const lineHeight = 16;
+        const textPadding = 22;
+
+        const texts = [
+            '无尽模式是一个持续挑战模式，考验你的反应速度和策略规划能力',
+            '无尽模式下，猫猫的速度会随着游戏得分每增加300而逐渐加速',
+            '物品的数量也会随着游戏得分的增加而逐渐增加',
+            '猫猫的长度和痕迹也会随着收集物品数量的增加而逐渐变长'
+        ];
+
+        // 动态计算无尽模式板块高度
+        let textTotalHeight = 0;
+        texts.forEach(text => {
+            const lines = this.wrapText(ctx, text, w - padding * 2, font);
+            textTotalHeight += lines.length * lineHeight;
+        });
+
+        const contentH = textPadding + textTotalHeight + padding + 5;
         this.drawSectionPanel(ctx, x, y, w, contentH);
 
         ctx.font = 'bold 13px sans-serif';
@@ -352,12 +407,17 @@ export default class InstructionsScene {
         ctx.textBaseline = 'top';
         ctx.fillText('∞ 无尽模式', x + padding, y + padding);
 
-        ctx.font = '10px sans-serif';
+        ctx.font = font;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.fillText('无尽模式是一个持续挑战模式，考验你的反应速度和策略规划能力', x + padding, y + padding + 22);
-        ctx.fillText('无尽模式下，猫猫的速度会随着游戏得分每增加300而逐渐加速', x + padding, y + padding + 42);
-        ctx.fillText('物品的数量也会随着游戏得分的增加而逐渐增加', x + padding, y + padding + 62);
-        ctx.fillText('猫猫的长度和痕迹也会随着收集物品数量的增加而逐渐变长', x + padding, y + padding + 82);
+
+        let currentY = y + padding + textPadding;
+        texts.forEach(text => {
+            const lines = this.wrapText(ctx, text, w - padding * 2, font);
+            lines.forEach(line => {
+                ctx.fillText(line, x + padding, currentY);
+                currentY += lineHeight;
+            });
+        });
 
         return y + contentH;
     }
