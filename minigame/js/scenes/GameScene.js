@@ -1224,8 +1224,8 @@ export default class GameScene {
         const statsData = [
             { label: '得分', value: stats.score },
             { label: '关卡', value: this.isEndless ? '∞' : stats.level },
-            { label: '蛇的长度', value: stats.snakeLength },
-            { label: '吃到的食物', value: stats.foodEaten }
+            { label: '猫的长度', value: stats.snakeLength },
+            { label: '吃到的物品', value: stats.foodEaten }
         ];
 
         statsData.forEach((stat, i) => {

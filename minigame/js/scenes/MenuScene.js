@@ -241,8 +241,8 @@ export default class MenuScene {
         // 标题位置下移，原本是 panelY-50，现在面板没了，直接相对于屏幕中心
         const titleY = this.screenHeight * 0.15; // 下移标题位置到更显眼的地方
 
-        // 彩虹标题 "彩色贪吃蛇"
-        const title = '彩色贪吃蛇';
+        // 彩虹标题 "彩色小馋猫"
+        const title = '彩色小馋猫';
         const colors = ['#FF6B6B', '#FFE66D', '#4ECDC4', '#45B7D1', '#96E6A1'];
         const time = Date.now();
 
@@ -321,8 +321,8 @@ export default class MenuScene {
 
         // 说明条目
         const rules = [
-            { check: true, pre: '按', highlight: '颜色顺序', post: '吃对应小球', hColor: '#F97316' },
-            { check: true, pre: '吃正确颜色蛇会', highlight: '变长', post: '', hColor: '#22C55E' },
+            { check: true, pre: '按', highlight: '颜色顺序', post: '吃对应闪烁物品', hColor: '#F97316' },
+            { check: true, pre: '吃正确闪烁颜色物品猫猫会', highlight: '变长', post: '', hColor: '#22C55E' },
             { check: true, pre: '留下', highlight: '彩色痕迹', post: '', hColor: '#A855F7' },
             { check: false, pre: '错误颜色或碰撞=', highlight: '结束', post: '', hColor: '#EF4444' }
         ];

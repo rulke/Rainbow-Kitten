@@ -323,7 +323,7 @@ export default class LevelSelectScene {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
         ctx.textAlign = 'left';
         ctx.fillText(`⏱ ${level.gameSpeed}ms`, x + padding, infoY);
-        ctx.fillText(`🐍 ${level.initialSnakeLength}节`, x + padding + 55, infoY);
+        ctx.fillText(`🐈 ${level.initialSnakeLength}节`, x + padding + 55, infoY);
 
         ctx.restore();
     }
