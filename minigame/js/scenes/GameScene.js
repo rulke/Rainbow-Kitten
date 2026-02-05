@@ -78,7 +78,7 @@ export default class GameScene {
             background: wx.createImage(),
             cats: wx.createImage()
         };
-        this.assets.background.src = 'assets/images/gamescene.png';
+        this.assets.background.src = 'assets/images/gamescene-2.png';
         this.assets.cats.src = 'assets/images/cats.png';
 
         this.assetsLoaded = 0;
@@ -743,24 +743,45 @@ export default class GameScene {
             const py = this.gameY + segment.y * this.cellHeight;
 
             if (this.assets.cats.complete) {
-                // 根据索引从 sprite sheet 选择不同的猫组件
-                // 假设 cats.png 宽 600px, 高 100px, 包含 6 个 100x100 的小图
-                // 0: 橘猫头, 1: 橘猫身, 2: 橘猫尾 (此处根据颜色索引可以扩展)
+                // 新的 3x3 布局映射 (1024x1024 图集中的 9 个组件)
+                // 行偏移 (颜色): 0=橙, 1=蓝, 2=粉
+                let row = 0;
+                if (segment.color === 'blue' || segment.color === 'cyan') row = 1;
+                else if (segment.color === 'pink' || segment.color === 'rouge') row = 2;
+
+                const spriteSize = Math.floor(1024 / 3);
+                // 放大系数，让角色看起来更大一些
+                const drawScale = 1.2;
+                const drawW = this.cellWidth * drawScale;
+                const drawH = this.cellHeight * drawScale;
 
                 if (i === 0) {
-                    // 猫头 - 需要旋转
+                    // 猫头 - 基于移动方向旋转
                     ctx.save();
                     ctx.translate(px + this.cellWidth / 2, py + this.cellHeight / 2);
                     const angle = Math.atan2(gs.direction.y, gs.direction.x);
                     ctx.rotate(angle);
-                    ctx.drawImage(this.assets.cats, 0, 0, 100, 100, -this.cellWidth / 2, -this.cellHeight / 2, this.cellWidth, this.cellHeight);
+                    // 列索引 0 = 头
+                    ctx.drawImage(this.assets.cats, 0, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
                     ctx.restore();
                 } else if (i === gs.snake.length - 1) {
-                    // 尾巴
-                    ctx.drawImage(this.assets.cats, 200, 0, 100, 100, px, py, this.cellWidth, this.cellHeight);
+                    // 尾巴 - 基于最后一节相对于前一节的方向旋转
+                    const prev = gs.snake[i - 1];
+                    const dx = prev.x - segment.x;
+                    const dy = prev.y - segment.y;
+                    ctx.save();
+                    ctx.translate(px + this.cellWidth / 2, py + this.cellHeight / 2);
+                    const angle = Math.atan2(dy, dx);
+                    ctx.rotate(angle);
+                    // 列索引 2 = 尾
+                    ctx.drawImage(this.assets.cats, 2 * spriteSize, row * spriteSize, spriteSize, spriteSize, -drawW / 2, -drawH / 2, drawW, drawH);
+                    ctx.restore();
                 } else {
-                    // 身体
-                    ctx.drawImage(this.assets.cats, 100, 0, 100, 100, px, py, this.cellWidth, this.cellHeight);
+                    // 身体 - 圆柱状
+                    // 列索引 1 = 身
+                    ctx.save();
+                    ctx.drawImage(this.assets.cats, 1 * spriteSize, row * spriteSize, spriteSize, spriteSize, px - (drawW - this.cellWidth) / 2, py - (drawH - this.cellHeight) / 2, drawW, drawH);
+                    ctx.restore();
                 }
             } else {
                 // 降级：绘制圆角块
@@ -1124,7 +1145,7 @@ export default class GameScene {
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 18px sans-serif';
         ctx.textAlign = 'center';
-        const maxLevelId = 9;
+        const maxLevelId = 12;
         const isLastLevel = this.levelId >= maxLevelId;
         let title = '游戏结束';
         if (this.isLevelComplete) {
