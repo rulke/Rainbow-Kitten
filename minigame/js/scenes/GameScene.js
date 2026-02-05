@@ -751,7 +751,7 @@ export default class GameScene {
 
                 const spriteSize = Math.floor(1024 / 3);
                 // 放大系数，让角色看起来更大一些
-                const drawScale = 1.2;
+                const drawScale = 1.5;
                 const drawW = this.cellWidth * drawScale;
                 const drawH = this.cellHeight * drawScale;
 
