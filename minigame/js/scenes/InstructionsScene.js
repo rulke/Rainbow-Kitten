@@ -200,7 +200,7 @@ export default class InstructionsScene {
 
         // 基本操作
         leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎮', '基本操作', [
-            '触摸左下角区域方向摇杆控制蛇的移动方向，蛇会自动前进，你只需改变它的方向，触摸右下角区域加速按钮可以加快蛇的速度'
+            '触摸左下角区域方向摇杆控制猫猫的移动方向，猫猫会自动前进，你只需改变它的方向，触摸右下角区域加速按钮可以加快猫猫的速度'
         ], [
             { key: '⬆', label: '上' }, { key: '⬇', label: '下' },
             { key: '⬅', label: '左' }, { key: '➡', label: '右' },
@@ -209,16 +209,16 @@ export default class InstructionsScene {
 
         // 游戏目标
         leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '🎯', '游戏目标', [
-            '按照屏幕上方显示的颜色顺序吃掉对应颜色闪烁的小球，吃掉场上所有小球完成目标'
+            '按照屏幕上方显示的颜色顺序吃掉对应颜色闪烁的物品，吃掉场上所有物品完成目标'
         ]) + sectionGap;
 
         // 游戏规则
         leftY = this.renderSection(ctx, this.leftColX, leftY, this.colWidth, '△', '游戏规则', [
-            '• 必须按照指定的颜色顺序吃小球',
-            '• 吃到错误颜色和未闪烁的小球或者撞到边界及自己会导致游戏失败而结束',
-            '• 吃到正确颜色闪烁的小球，蛇会变长一节，并且蛇身颜色会变为该小球的颜色',
-            '• 加速状态下蛇会变快30%的移动速度，蛇尾会有浅白色的尾迹',
-            '• 蛇经过的地方会留下淡淡的彩色的痕迹'
+            '• 必须按照指定的颜色顺序吃物品',
+            '• 吃到错误颜色和未闪烁的物品或者撞到边界及自己会导致游戏失败而结束',
+            '• 吃到正确颜色闪烁的物品，猫猫会变长一节，并且猫猫身体可能会变为物品的颜色',
+            '• 加速状态下猫猫会变快30%的移动速度，猫猫尾巴会有浅白色的尾迹',
+            '• 猫猫经过的地方会留下淡淡的彩色的痕迹'
         ]) + sectionGap;
 
         // ========== 右列 ==========
@@ -355,9 +355,9 @@ export default class InstructionsScene {
         ctx.font = '10px sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
         ctx.fillText('无尽模式是一个持续挑战模式，考验你的反应速度和策略规划能力', x + padding, y + padding + 22);
-        ctx.fillText('无尽模式下，蛇的速度会随着游戏得分的增加而逐渐加', x + padding, y + padding + 42);
-        ctx.fillText('食物小球的数量也会随着游戏得分的增加而逐渐增加', x + padding, y + padding + 62);
-        ctx.fillText('蛇的长度和痕迹也会随着吃的食物小球数量的增加而逐渐变长', x + padding, y + padding + 82);
+        ctx.fillText('无尽模式下，猫猫的速度会随着游戏得分每增加300而逐渐加速', x + padding, y + padding + 42);
+        ctx.fillText('物品的数量也会随着游戏得分的增加而逐渐增加', x + padding, y + padding + 62);
+        ctx.fillText('猫猫的长度和痕迹也会随着收集物品数量的增加而逐渐变长', x + padding, y + padding + 82);
 
         return y + contentH;
     }

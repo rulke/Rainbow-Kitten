@@ -24,7 +24,7 @@ export const levelData = [
         name: '入门',
         colorOrder: ['red', 'orange', 'yellow'],
         initialSnakeLength: 3,
-        gameSpeed: 160,
+        gameSpeed: 155,
         foodPerColor: 5
     },
     {
@@ -48,7 +48,7 @@ export const levelData = [
         name: '进阶',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'],
         initialSnakeLength: 3,
-        gameSpeed: 135,
+        gameSpeed: 140,
         foodPerColor: 8
     },
     {
@@ -56,7 +56,7 @@ export const levelData = [
         name: '高级',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan'],
         initialSnakeLength: 4,
-        gameSpeed: 125,
+        gameSpeed: 135,
         foodPerColor: 9
     },
     {
@@ -64,7 +64,7 @@ export const levelData = [
         name: '专家',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink'],
         initialSnakeLength: 4,
-        gameSpeed: 115,
+        gameSpeed: 130,
         foodPerColor: 10
     },
     {
@@ -72,7 +72,7 @@ export const levelData = [
         name: '大师',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown'],
         initialSnakeLength: 4,
-        gameSpeed: 110,
+        gameSpeed: 125,
         foodPerColor: 10
     },
     {
@@ -80,7 +80,7 @@ export const levelData = [
         name: '宗师',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
-        gameSpeed: 105,
+        gameSpeed: 120,
         foodPerColor: 10
     },
     {
@@ -88,7 +88,7 @@ export const levelData = [
         name: '传说',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
-        gameSpeed: 100,
+        gameSpeed: 115,
         foodPerColor: 10,
         blinkingCount: 7  // 只有7个目标色小球闪烁
     },
@@ -97,7 +97,7 @@ export const levelData = [
         name: '迷幻',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
-        gameSpeed: 95,
+        gameSpeed: 110,
         foodPerColor: 10,
         blinkingCount: 5  // 只有5个目标色小球闪烁
     },
@@ -106,7 +106,7 @@ export const levelData = [
         name: '噩梦',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
-        gameSpeed: 90,
+        gameSpeed: 105,
         foodPerColor: 10,
         blinkingCount: 3  // 只有3个目标色小球闪烁
     },
@@ -115,16 +115,16 @@ export const levelData = [
         name: '地狱',
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
-        gameSpeed: 90,
+        gameSpeed: 100,
         foodPerColor: 10,
         blinkingCount: 1  // 只有1个目标色小球闪烁
     }
 ];
 
 // 游戏常量 (横向比例，保持格子为正方形)
-export const GRID_SIZE = 25;
-export const CANVAS_WIDTH = 1600;  // 宽度 (80格)
-export const CANVAS_HEIGHT = 800;  // 高度增加 (40格) - 填充底部区域
+export const GRID_SIZE = 32;
+export const CANVAS_WIDTH = 1600;  // 宽度 (50格)
+export const CANVAS_HEIGHT = 800;  // 高度增加 (25格) - 填充底部区域
 export const CANVAS_COLS = CANVAS_WIDTH / GRID_SIZE;
 export const CANVAS_ROWS = CANVAS_HEIGHT / GRID_SIZE;
 export const SPEED_BOOST_MULTIPLIER = 0.7; // 加速时速度为原来的70%（快30%）

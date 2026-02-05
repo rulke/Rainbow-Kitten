@@ -291,7 +291,7 @@ export default class GameState {
 
         // 检查碰撞
         if (this.checkCollision(head)) {
-            return { collision: true, reason: '蛇撞到了边界或自己！' };
+            return { collision: true, reason: '撞到了边界或自己！' };
         }
 
         // 添加新头部
@@ -537,7 +537,7 @@ export default class GameState {
 
                     // 透明度闪烁
                     food.blinking = true;
-                    food.opacity = 0.3 + 0.7 * Math.sin(Date.now() / 60);
+                    food.opacity = 0.3 + 0.7 * Math.sin(Date.now() / 90);
                 } else {
                     // 目标颜色但不闪烁（高级关卡的陷阱）
                     food.scale = 1;

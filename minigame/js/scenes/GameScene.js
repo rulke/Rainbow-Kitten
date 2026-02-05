@@ -76,10 +76,12 @@ export default class GameScene {
     loadAssets() {
         this.assets = {
             background: wx.createImage(),
-            cats: wx.createImage()
+            cats: wx.createImage(),
+            foods: wx.createImage()
         };
-        this.assets.background.src = 'assets/images/gamescene-2.png';
+        this.assets.background.src = 'assets/images/gamescene.png';
         this.assets.cats.src = 'assets/images/cats.png';
+        this.assets.foods.src = 'assets/images/foods.png';
 
         this.assetsLoaded = 0;
         const checkLoaded = () => {
@@ -87,11 +89,48 @@ export default class GameScene {
         };
         this.assets.background.onload = checkLoaded;
         this.assets.cats.onload = checkLoaded;
+        this.assets.foods.onload = checkLoaded;
     }
 
     isReady() {
         return this.assets &&
-            this.assets.background && this.assets.background.complete;
+            this.assets.background && this.assets.background.complete &&
+            this.assets.foods && this.assets.foods.complete;
+    }
+
+    // 根据 foods.png (1536x2730, 2x5 布局) 获取食物切片区域
+    getFoodSpriteRect(color) {
+        // 布局映射:
+        // 第一列: 红铃铛(red), 红小鱼(orange), 粉色毛线(yellow), 黄色老鼠(green), 绿奶酪(blue)
+        // 第二列: 紫铃铛(purple), 蓝小鱼(cyan), 绿色毛线(pink), 棕色老鼠(brown), 黄奶酪(rouge)
+        // 注意: 这里的映射逻辑需要根据图片视觉内容和 constants.js 的顺序精确匹配
+        const mapping = {
+            'red': { row: 0, col: 0 }, // 红铃铛
+            'purple': { row: 0, col: 1 }, // 紫铃铛
+
+            'rouge': { row: 1, col: 0 }, // 胭脂红小鱼 (胭脂红逻辑位)
+            'blue': { row: 1, col: 1 }, // 蓝小鱼 (天蓝逻辑位)
+
+            'pink': { row: 2, col: 0 }, // 粉毛线 (粉色逻辑位 )
+            'cyan': { row: 2, col: 1 }, // 青毛线 (青色逻辑位 )
+
+            'yellow': { row: 3, col: 0 }, // 黄老鼠 (黄色逻辑位)
+            'brown': { row: 3, col: 1 }, // 棕老鼠 (棕色逻辑位)
+
+            'green': { row: 4, col: 0 }, // 绿奶酪 (绿色逻辑位)
+            'orange': { row: 4, col: 1 }  // 橙奶酪 (橙色逻辑位)
+        };
+
+        const pos = mapping[color] || { row: 0, col: 0 };
+        const sw = 1536 / 2;
+        const sh = 2730 / 5 + 15;  // 防止切割过程中，食物被切掉一小部分
+
+        return {
+            x: pos.col * sw,
+            y: pos.row * sh,
+            w: sw,
+            h: sh
+        };
     }
 
     calculateGameArea() {
@@ -250,7 +289,7 @@ export default class GameScene {
         const gap = 3;
 
         // 根据是否关卡完成显示不同按钮
-        const maxLevelId = 9; // 最大关卡数
+        const maxLevelId = 12; // 最大关卡数
         const isLastLevel = this.levelId >= maxLevelId;
 
         if (this.isLevelComplete && !this.isEndless && !isLastLevel) {
@@ -381,7 +420,7 @@ export default class GameScene {
         const nextLevel = this.levelId + 1;
         try {
             const current = wx.getStorageSync('gameProgress') || {};
-            if (nextLevel > (current.unlockedLevel || 1)) {
+            if (nextLevel > (current.unlockedLevel || 99)) {
                 wx.setStorageSync('gameProgress', {
                     ...current,
                     unlockedLevel: nextLevel
@@ -685,6 +724,7 @@ export default class GameScene {
 
     renderFoods(ctx) {
         const gs = this.gameState;
+        if (!gs || !gs.foods) return;
 
         gs.foods.forEach(food => {
             const x = this.gameX + food.x * this.cellWidth + this.cellWidth / 2;
@@ -695,33 +735,23 @@ export default class GameScene {
             ctx.scale(food.scale, food.scale);
             ctx.globalAlpha = food.opacity;
 
-            // 绘制毛绒感食物 (仿毛线球)
-            const radius = this.cellWidth / 2 - 2;
-            const color = colorMap[food.color]?.hex || '#FFF';
-
-            // 底色
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(0, 0, radius, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 绘制毛线交叉线
-            ctx.strokeStyle = 'rgba(0,0,0,0.15)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(-radius, -radius / 2);
-            ctx.quadraticCurveTo(0, 0, -radius, radius / 2);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(radius, -radius / 2);
-            ctx.quadraticCurveTo(0, 0, radius, radius / 2);
-            ctx.stroke();
-
-            // 高亮
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-            ctx.beginPath();
-            ctx.arc(-radius / 3, -radius / 3, radius / 3, 0, Math.PI * 2);
-            ctx.fill();
+            if (this.assets.foods && this.assets.foods.complete) {
+                const rect = this.getFoodSpriteRect(food.color);
+                // 保持原画的瘦高比例或强制正方形
+                const drawSize = this.cellWidth * 1.2;
+                ctx.drawImage(
+                    this.assets.foods,
+                    rect.x + 10, rect.y + 10, rect.w - 20, rect.h - 20, // 稍微缩口防止白边
+                    -drawSize / 2, -drawSize / 2, drawSize, drawSize
+                );
+            } else {
+                // 回退逻辑
+                const radius = this.cellWidth / 2 - 2;
+                ctx.fillStyle = colorMap[food.color]?.hex || '#FFF';
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
 
             ctx.restore();
         });

@@ -43,9 +43,9 @@ export default class LevelSelectScene {
     getUnlockedLevel() {
         try {
             const data = wx.getStorageSync('gameProgress');
-            return data?.unlockedLevel || 1; // 默认只解锁第1关
+            return data?.unlockedLevel || 99; // 默认只解锁第1关
         } catch (e) {
-            return 1;
+            return 99;
         }
     }
 
