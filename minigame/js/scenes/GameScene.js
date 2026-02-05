@@ -101,9 +101,8 @@ export default class GameScene {
     // 根据 foods.png (1536x2730, 2x5 布局) 获取食物切片区域
     getFoodSpriteRect(color) {
         // 布局映射:
-        // 第一列: 红铃铛(red), 红小鱼(orange), 粉色毛线(yellow), 黄色老鼠(green), 绿奶酪(blue)
-        // 第二列: 紫铃铛(purple), 蓝小鱼(cyan), 绿色毛线(pink), 棕色老鼠(brown), 黄奶酪(rouge)
-        // 注意: 这里的映射逻辑需要根据图片视觉内容和 constants.js 的顺序精确匹配
+        // 第一列: 红铃铛(red), 胭脂红小鱼(rouge), 粉色毛线(pink), 黄色老鼠(yellow), 绿奶酪(green)
+        // 第二列: 紫铃铛(purple), 蓝小鱼(blue), 青色毛线(cyan), 棕色老鼠(brown), 橙色奶酪(orange)
         const mapping = {
             'red': { row: 0, col: 0 }, // 红铃铛
             'purple': { row: 0, col: 1 }, // 紫铃铛
