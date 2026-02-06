@@ -316,7 +316,7 @@ export default class InstructionsScene {
             let ctrlX = x + padding;
             let ctrlY = textY + 5;
             controls.forEach(ctrl => {
-                this.roundRect(ctx, ctrlX, ctrlY, 32, 22, 5);
+                this.roundRect(ctx, ctrlX, ctrlY, 40, 22, 5);
                 ctx.fillStyle = 'rgba(80, 70, 110, 0.5)';
                 ctx.fill();
                 ctx.font = '10px sans-serif';
@@ -325,7 +325,7 @@ export default class InstructionsScene {
                 ctx.textBaseline = 'middle';
                 ctx.fillText(ctrl.key, ctrlX + 12, ctrlY + 11);
                 ctx.fillText(ctrl.label, ctrlX + 25, ctrlY + 11);
-                ctrlX += 38;
+                ctrlX += 46;
                 if (ctrlX > x + w - 40) {
                     ctrlX = x + padding;
                     ctrlY += 28;

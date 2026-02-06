@@ -775,8 +775,8 @@ export default class GameScene {
                 // 新的 3x3 布局映射 (1024x1024 图集中的 9 个组件)
                 // 行偏移 (颜色): 0=橙, 1=蓝, 2=粉
                 let row = 0;
-                if (segment.color === 'blue' || segment.color === 'cyan') row = 1;
-                else if (segment.color === 'pink' || segment.color === 'rouge') row = 2;
+                if (segment.color === 'blue' || segment.color === 'cyan' || segment.color === 'purple') row = 1;
+                else if (segment.color === 'pink' || segment.color === 'rouge' || segment.color === 'brown') row = 2;
 
                 const spriteSize = Math.floor(1024 / 3);
                 // 放大系数，让角色看起来更大一些
