@@ -187,6 +187,11 @@ export default class InstructionsScene {
         this.renderContent(ctx);
 
         ctx.restore();
+
+        // 绘制滚动指示器
+        if (this.maxScrollY > 0) {
+            this.renderScrollIndicator(ctx);
+        }
     }
 
     renderBackButton(ctx) {
@@ -254,10 +259,23 @@ export default class InstructionsScene {
 
         // 计算最大滚动距离
         const maxContentY = Math.max(leftAbsoluteY, rightAbsoluteY);
+        this.contentH = maxContentY - this.contentStartY; // 记录内容总高度用于进度条计算
         this.maxScrollY = Math.max(0, maxContentY - this.contentStartY - this.viewportH + 10);
     }
 
     // 辅助方法：预计算板块高度
+    renderScrollIndicator(ctx) {
+        // 使用 contentH 来计算比例，如果 contentH 未定义则回退
+        const contentH = this.contentH || (this.maxScrollY + this.viewportH);
+        const indicatorH = Math.max(30, (this.viewportH / contentH) * this.viewportH);
+        const indicatorY = this.contentStartY + (this.scrollY / this.maxScrollY) * (this.viewportH - indicatorH);
+        const indicatorX = this.panelX + this.panelW - 8;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        this.roundRect(ctx, indicatorX, indicatorY, 4, indicatorH, 2);
+        ctx.fill();
+    }
+
     calculateSectionHeight(ctx, w, texts, hasControls = false) {
         const padding = 10;
         const lineHeight = 16;
