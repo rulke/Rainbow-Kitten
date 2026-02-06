@@ -140,7 +140,7 @@ export default class GameScene {
         const safeLeft = 50;  // 左侧颜色计数区域
         const safeRight = 50; // 右侧系统UI
         const safeTop = 50;   // HUD区域
-        const safeBottom = 15; // 底部留很小的边距
+        const safeBottom = 30; // 底部留很小的边距
 
         const maxWidth = this.screenWidth - safeLeft - safeRight;
         const maxHeight = this.screenHeight - safeTop - safeBottom;
