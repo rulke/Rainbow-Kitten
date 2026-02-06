@@ -216,7 +216,8 @@ export default class GameState {
             scale: 1,
             growing: true,
             opacity: 1,
-            blinking: false
+            blinking: false,
+            isMirrored: Math.random() > 0.5 // 随机镜像
         };
     }
 

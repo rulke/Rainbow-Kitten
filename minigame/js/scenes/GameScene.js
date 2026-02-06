@@ -731,7 +731,8 @@ export default class GameScene {
 
             ctx.save();
             ctx.translate(x, y);
-            ctx.scale(food.scale, food.scale);
+            // 应用缩放和随机镜像
+            ctx.scale(food.scale * (food.isMirrored ? -1 : 1), food.scale);
             ctx.globalAlpha = food.opacity;
 
             if (this.assets.foods && this.assets.foods.complete) {
