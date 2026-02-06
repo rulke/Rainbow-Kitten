@@ -25,7 +25,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow'],
         initialSnakeLength: 3,
         gameSpeed: 155,
-        foodPerColor: 5
+        foodPerColor: 5,
+        winMessage: '喵！我叫七七，你也是猫咪嘛？'
     },
     {
         id: 2,
@@ -33,7 +34,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow', 'green'],
         initialSnakeLength: 3,
         gameSpeed: 150,
-        foodPerColor: 6
+        foodPerColor: 6,
+        winMessage: '呼噜噜~ 再也不熬夜了，要早点睡觉啦。'
     },
     {
         id: 3,
@@ -41,7 +43,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue'],
         initialSnakeLength: 3,
         gameSpeed: 145,
-        foodPerColor: 7
+        foodPerColor: 7,
+        winMessage: '身手敏捷！不愧是你呀，大笨蛋。'
     },
     {
         id: 4,
@@ -49,7 +52,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'],
         initialSnakeLength: 3,
         gameSpeed: 140,
-        foodPerColor: 8
+        foodPerColor: 8,
+        winMessage: '本喵不仅吃得快，更保持了高傲的姿态，喵呜！'
     },
     {
         id: 5,
@@ -57,7 +61,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan'],
         initialSnakeLength: 4,
         gameSpeed: 135,
-        foodPerColor: 9
+        foodPerColor: 9,
+        winMessage: '人类，你已经成功引起了本喵的注意！'
     },
     {
         id: 6,
@@ -65,7 +70,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink'],
         initialSnakeLength: 4,
         gameSpeed: 130,
-        foodPerColor: 10
+        foodPerColor: 10,
+        winMessage: '走成华大道，过二仙桥，找七七。'
     },
     {
         id: 7,
@@ -73,7 +79,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown'],
         initialSnakeLength: 4,
         gameSpeed: 125,
-        foodPerColor: 10
+        foodPerColor: 10,
+        winMessage: '优雅永不过时，本喵是这片地毯的王者！'
     },
     {
         id: 8,
@@ -81,7 +88,8 @@ export const levelData = [
         colorOrder: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'cyan', 'pink', 'brown', 'rouge'],
         initialSnakeLength: 5,
         gameSpeed: 120,
-        foodPerColor: 10
+        foodPerColor: 10,
+        winMessage: '嘻嘻，你愿意和我一起慢慢变老吗？'
     },
     {
         id: 9,
@@ -90,6 +98,7 @@ export const levelData = [
         initialSnakeLength: 5,
         gameSpeed: 115,
         foodPerColor: 10,
+        winMessage: '本喵不需要减肥，本喵只是爱运动。',
         blinkingCount: 7  // 只有7个目标色小球闪烁
     },
     {
@@ -99,6 +108,7 @@ export const levelData = [
         initialSnakeLength: 5,
         gameSpeed: 110,
         foodPerColor: 10,
+        winMessage: '哇呜，你是不是喜欢我？',
         blinkingCount: 5  // 只有5个目标色小球闪烁
     },
     {
@@ -108,6 +118,7 @@ export const levelData = [
         initialSnakeLength: 5,
         gameSpeed: 105,
         foodPerColor: 10,
+        winMessage: '你已经征服了所有的食物，现在征服我吧！',
         blinkingCount: 3  // 只有3个目标色小球闪烁
     },
     {
@@ -117,6 +128,7 @@ export const levelData = [
         initialSnakeLength: 5,
         gameSpeed: 100,
         foodPerColor: 10,
+        winMessage: '愿得一人心，白首不相离。',
         blinkingCount: 1  // 只有1个目标色小球闪烁
     }
 ];

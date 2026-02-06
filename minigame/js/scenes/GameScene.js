@@ -399,7 +399,11 @@ export default class GameScene {
     handleLevelComplete() {
         this.isGameOver = true;
         this.isLevelComplete = true;
-        this.gameOverReason = '恭喜完成关卡！';
+
+        // 获取当前关卡的胜利台词
+        const levelInfo = levelData.find(l => l.id === this.levelId);
+        this.gameOverReason = levelInfo?.winMessage || '恭喜完成关卡！';
+
         this.gameState.isGameOver = true;
         this.gameState.isLevelComplete = true;
 
@@ -1206,14 +1210,25 @@ export default class GameScene {
         const isLastLevel = this.levelId >= maxLevelId;
         let title = '游戏结束';
         if (this.isLevelComplete) {
-            title = isLastLevel ? '🏆 恭喜通关！' : '关卡完成！';
+            title = isLastLevel ? '🏆 恭喜通关！' : '🎉 关卡完成！';
         }
         ctx.fillText(title, centerX, iconY + 32);
 
         // 原因
-        ctx.font = '10px sans-serif';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.fillText(this.gameOverReason, centerX, iconY + 50);
+        ctx.font = 'bold 10px sans-serif';
+        // 胜利使用金黄色，失败使用亮粉红色
+        ctx.fillStyle = this.isLevelComplete ? '#fbbf24' : '#fb7185';
+
+        // 多行支持 (防止台词过长超出面板)
+        const reasonText = this.gameOverReason;
+        const maxTextWidth = panelW - 40;
+        const lines = this.wrapText(ctx, reasonText, maxTextWidth, 'bold 10px sans-serif');
+
+        let reasonY = iconY + 52;
+        lines.forEach(line => {
+            ctx.fillText(line, centerX, reasonY);
+            reasonY += 16;
+        });
 
         // 统计信息 (2x2网格)
         const boxW = 110;
@@ -1266,7 +1281,7 @@ export default class GameScene {
 
         ctx.font = 'bold 18px sans-serif';
         ctx.fillStyle = '#a78bfa';
-        ctx.fillText(stats.cycles || 0, centerX, cyclesY + 14);
+        ctx.fillText(this.gameState.cyclesCompleted || 0, centerX, cyclesY + 14);
         ctx.font = '9px sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
         ctx.fillText('完成的颜色循环', centerX, cyclesY + 30);
@@ -1275,6 +1290,25 @@ export default class GameScene {
         this.gameOverButtons.forEach(btn => {
             this.drawGradientButton(ctx, btn.x, btn.y, btn.w, btn.h, btn.colors, btn.text, btn.icon);
         });
+    }
+
+    wrapText(ctx, text, maxWidth, font) {
+        ctx.font = font;
+        const words = text ? text.split('') : [];
+        const lines = [];
+        let currentLine = '';
+
+        words.forEach(char => {
+            const testLine = currentLine + char;
+            if (ctx.measureText(testLine).width > maxWidth) {
+                lines.push(currentLine);
+                currentLine = char;
+            } else {
+                currentLine = testLine;
+            }
+        });
+        if (currentLine) lines.push(currentLine);
+        return lines;
     }
 
     // ============ 触摸事件处理 ============
