@@ -17,7 +17,7 @@
     "compileHotReLoad": true,
     "checkInvalidKey": true,
     "ignoreDevUnusedFiles": true,
-    "bigPackageSizeSupport": true,
+    "bigPackageSizeSupport": false,
     "useIsolateContext": true
   }
 }
