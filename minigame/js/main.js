@@ -1,5 +1,5 @@
 /**
- * 彩色贪吃蛇 - 主入口
+ * 彩色小馋猫 - 主入口
  */
 
 import { screenWidth, screenHeight, devicePixelRatio } from './libs/weapp-adapter'
@@ -50,7 +50,7 @@ export default class Main {
         // 设置转发内容
         wx.onShareAppMessage(() => {
             return {
-                title: '彩色贪吃蛇 - 挑战你的颜色记忆力！',
+                title: '彩色小馋猫 - 无需联网 随时随地 想玩就玩！',
                 imageUrl: 'assets/images/share.png' // 可选：分享图片路径
             };
         });
@@ -58,7 +58,7 @@ export default class Main {
         // 设置分享到朋友圈内容（可选）
         wx.onShareTimeline && wx.onShareTimeline(() => {
             return {
-                title: '彩色贪吃蛇 - 挑战你的颜色记忆力！',
+                title: '彩色小馋猫 - 无需联网 随时随地 想玩就玩！',
                 imageUrl: 'assets/images/share.png'
             };
         });

@@ -1,5 +1,5 @@
 /**
- * 彩色贪吃蛇 - 微信小游戏入口
+ * 彩色小馋猫 - 微信小游戏入口
  */
 
 import './js/libs/weapp-adapter'
