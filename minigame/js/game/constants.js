@@ -128,7 +128,7 @@ export const levelData = [
         initialSnakeLength: 5,
         gameSpeed: 100,
         foodPerColor: 10,
-        winMessage: '愿得一人心，白首不相离。',
+        winMessage: '月色与雪色之间，你是第三种绝色',
         blinkingCount: 1  // 只有1个目标色小球闪烁
     }
 ];
