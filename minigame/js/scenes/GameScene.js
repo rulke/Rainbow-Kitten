@@ -423,7 +423,7 @@ export default class GameScene {
         const nextLevel = this.levelId + 1;
         try {
             const current = wx.getStorageSync('gameProgress') || {};
-            if (nextLevel > (current.unlockedLevel || 99)) {
+            if (nextLevel > (current.unlockedLevel || 1)) {
                 wx.setStorageSync('gameProgress', {
                     ...current,
                     unlockedLevel: nextLevel
@@ -1215,9 +1215,9 @@ export default class GameScene {
         ctx.fillText(title, centerX, iconY + 32);
 
         // 原因
-        ctx.font = 'bold 10px sans-serif';
-        // 胜利使用金黄色，失败使用亮粉红色
-        ctx.fillStyle = this.isLevelComplete ? '#fbbf24' : '#fb7185';
+        ctx.font = 'bold 12px sans-serif'; // 稍微调大字号
+        // 胜利使用亮绿色，失败使用亮粉红色
+        ctx.fillStyle = this.isLevelComplete ? '#4ade80' : '#fb7185';
 
         // 多行支持 (防止台词过长超出面板)
         const reasonText = this.gameOverReason;

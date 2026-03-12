@@ -26,7 +26,7 @@ export const levelData = [
         initialSnakeLength: 3,
         gameSpeed: 155,
         foodPerColor: 5,
-        winMessage: '喵！我叫七七，你也是猫咪嘛？'
+        winMessage: '喵！我叫小七，你也是猫咪嘛？'
     },
     {
         id: 2,
@@ -71,7 +71,7 @@ export const levelData = [
         initialSnakeLength: 4,
         gameSpeed: 130,
         foodPerColor: 10,
-        winMessage: '走成华大道，过二仙桥，找七七。'
+        winMessage: '呜，今天可真累呀。'
     },
     {
         id: 7,
