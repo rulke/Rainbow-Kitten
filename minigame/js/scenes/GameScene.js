@@ -1442,8 +1442,8 @@ export default class GameScene {
                 const dy = y - this.joystick.centerY;
                 const distance = Math.sqrt(dx * dx + dy * dy);
                 const maxRadius = 40;
-                const deadZone = 10; // 死区稍大，避免误触
-                const directionLockThreshold = 0.5; // 方向锁定阈值（需要明显偏向一个方向）
+                const deadZone = 5; // 死区减小，从 10 降到 5，更易触发
+                const directionLockThreshold = 0.2; // 方向锁定阈值降低，从 0.5 降到 0.3，灵敏度更高
 
                 if (distance > maxRadius) {
                     const ratio = maxRadius / distance;
